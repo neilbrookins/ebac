@@ -2733,3 +2733,18 @@ the browser's own fetch in the browser.
     of text elsewhere and while a line is typed. And the main menu has a
     blank row between "Main Menu" and C), so a click on the heading,
     taken for C before (within half a row of it), does nothing.
+  - Beeps and the help (November 28, 2026; the designer's rule): a key
+    EBaC doesn't use on a screen brings up that screen's help, so that
+    what can be done is shown (the main menu, which is its own help,
+    beeps); a command EBaC knows but can't do now beeps, the screen
+    left as it is. So: . at the Bible's end beeps, as space does (it
+    said "Error! Can't advance one verse. You are at the END."); on
+    past the search results' end, or back before their beginning, beeps
+    (on showed a screen with only "--End of list--"; back drew the first
+    again); on the short list of translations, a number not on it, or
+    another key, beeps (any went back to the main menu); x, Esc and
+    Enter go back. A gesture is a key: on the menus and the short list,
+    a swipe up or down sends the arrows (as the wheel does: not n and p,
+    as P is Project Gutenberg on the Add menu), which beep there, and on
+    the menus a swipe sideways sends x, back (a beep on the main menu).
+    "There is no book by that name" stays a message: it says what to do.
