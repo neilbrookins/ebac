@@ -123,7 +123,8 @@ def expect(key, screen, scrolled=False):
         if lw < verses[l][3]:
             return lambda r: top(r) == (l, lw + 1), "the rest of verse %d" % l
         if l == len(verses) - 1:
-            return "end", None
+            return "beep", None       # (at the end: a beep, as space; it
+                                      # said "at the END" until Nov. 2026)
         return (lambda r: any(index[x[:3]] == l + 1 and x[3] == 1 for x in r)
                 and last(r)[0] == l + 1), "verse %d added" % (l + 1)
     if key == ",":
@@ -169,15 +170,13 @@ for i, page in enumerate(pages):
             cases += 1
             if test == "beep":
                 ok = bel and got == here
-            elif test == "end":           # ('.' at the last verse: says so)
-                ok = got == here and "at the END" in s_text
             else:
                 ok = not bel and test(got)
             if not ok:
                 failures += 1
                 print("FAIL from %s%s: %r should give %s; gave %s%s" % (
                     desc(here), " (after '.')" if before else "", key,
-                    {"beep": "a beep", "end": "'at the END'"}.get(test, what) if isinstance(test, str) else what, desc(got), " BEEP" if bel else ""))
+                    {"beep": "a beep"}.get(test, what) if isinstance(test, str) else what, desc(got), " BEEP" if bel else ""))
 print("%d of %d cases right" % (cases - failures, cases))
 
 # Sweeps: from the end, p and ',' back to the start; from the start, '.' to
@@ -192,7 +191,7 @@ def sweep(keys_to_start, key, limit=400):
     moves = 0
     while moves < limit:
         nxt, bel = s.key(key)
-        if bel or "at the END" in s.text():
+        if bel:
             break
         if nxt == st:
             print("FAIL sweep %r: stuck at %s" % (key, desc(st)))
@@ -239,8 +238,6 @@ for i, page in enumerate(back):
         cases += 1
         if test == "beep":
             ok = bel and got == here
-        elif test == "end":
-            ok = got == here and "at the END" in s_text
         else:
             ok = not bel and test(got)
         if not ok:
