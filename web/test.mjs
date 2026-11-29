@@ -90,6 +90,26 @@ for (const [name, view] of [
     if (await check(page, "the main menu", "Main Menu")) {
         const size = await page.evaluate(() => [window.term.rows, window.term.cols]);
         console.log(`     the terminal has ${size[0]} rows, ${size[1]} columns`);
+        // on a phone, swipes on the main menu: the arrows up and down, x
+        // sideways, none a choice there, so a beep, the menu as it is (the
+        // designer, November 28, 2026: they did nothing)
+        if (view.hasTouch) {
+            const swipe = async (dx, dy) => {
+                const x = view.width / 2, y = view.height / 2;
+                await page.touchscreen.touchStart(x, y);
+                for (let i = 1; i <= 5; i++) await page.touchscreen.touchMove(x + dx * i / 5, y + dy * i / 5);
+                await page.touchscreen.touchEnd();
+                await sleep(700);
+            };
+            for (const [what, dx, dy] of [["a swipe up", 0, -100], ["a swipe down", 0, 100], ["a swipe left", -150, 0]]) {
+                const b0 = await page.evaluate(() => window.ebacBells);
+                await swipe(dx, dy);
+                const b1 = await page.evaluate(() => window.ebacBells);
+                const ok = b1 === b0 + 1 && (await screen(page)).includes("Main Menu");
+                console.log(`${ok ? "ok  " : "FAIL"} ${what} on the main menu: a beep (${b1 - b0}), the menu still shown`);
+                if (!ok) failed++;
+            }
+        }
         // EBaC's own idea of the size: on the Information screen's
         // diagnostic page (pressing on, page by page, until it comes)
         await keys(page, "i");
@@ -745,25 +765,6 @@ for (const [name, view] of [
         await check(bp, "x: back from the translations", "Main Menu");
         await bp.close();
 
-        const pp = await browser.newPage();
-        await pp.setViewport({ width: 412, height: 923, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
-        await pp.goto("http://localhost:8097/", { waitUntil: "load" });
-        await check(pp, "a phone: the main menu, for swipes", "Main Menu");
-        const swipe = async (dx, dy) => {
-            const x = 206, y = 460;
-            await pp.touchscreen.touchStart(x, y);
-            for (let i = 1; i <= 5; i++) await pp.touchscreen.touchMove(x + dx * i / 5, y + dy * i / 5);
-            await pp.touchscreen.touchEnd();
-            await sleep(700);
-        };
-        for (const [what, dx, dy] of [["a swipe up", 0, -100], ["a swipe down", 0, 100], ["a swipe left", -150, 0]]) {
-            const b0 = await pp.evaluate(() => window.ebacBells);
-            await swipe(dx, dy);
-            const b1 = await pp.evaluate(() => window.ebacBells);
-            report(b1 === b0 + 1 && (await screen(pp)).includes("Main Menu"),
-                   `${what} on the main menu: a beep (${b1 - b0}), the menu still shown`);
-        }
-        await pp.close();
     }
 
     // the settings button in the corner (this page's own; the app and the
