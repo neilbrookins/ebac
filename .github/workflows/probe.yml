@@ -1,0 +1,13 @@
+name: Probe relay
+on:
+  push:
+    branches: [probe-relay]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          R=https://ebac-gutenberg.hybridcarssucklg.workers.dev
+          for u in "$R/www.gutenberg.org/ebooks/17" "$R/gutenberg.pglaf.org/cache/epub/17/pg17.txt" "$R/www.gutenberg.org/ebooks/17.txt.utf-8" https://www.gutenberg.org/ebooks/17 https://gutenberg.pglaf.org/cache/epub/17/pg17.txt; do
+            echo "== $u"; curl -sS -m 40 -o /tmp/out -w "status %{http_code} size %{size_download} time %{time_total}\n" -H "Origin: https://neilbrookins.github.io" "$u" || echo "curl failed"; head -c 300 /tmp/out; echo
+          done
