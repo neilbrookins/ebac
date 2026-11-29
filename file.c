@@ -1216,9 +1216,30 @@ void change_translations(void)
 				printf("\nNumber: choose; d, number: default (x: back): ");
 			fflush(stdout);
 			scr_mode("trans");
-			redraw_on_resize = TRUE;
-			c = ugetchar();
-			redraw_on_resize = FALSE;
+			/*
+			** x, Esc or Enter: back. A number not on the list, or
+			** another key: a beep, and the list as it is, as the
+			** longer list beeps for a number it hasn't (the designer,
+			** November 28, 2026: any key but a number on the list
+			** went back to the main menu, with nothing to say why).
+			*/
+			for (;;)
+			{
+				redraw_on_resize = TRUE;
+				c = ugetchar();
+				redraw_on_resize = FALSE;
+				if (c == KEY_REDRAW || c == 'x' || c == 'X' || c == 0x1b ||
+				    c == '\r' || c == '\n')
+					break;
+				if ((c == 'd' || c == 'D') && !make_it_default)
+					break;
+				if (!isdigit(c) && (digit = find_char(digit_letters, tolower(c))) != NULL)
+					c = "1234567890"[digit - digit_letters];
+				if (isdigit(c) && c - '0' >= 1 && c - '0' <= count)
+					break;
+				putchar('\7');
+				fflush(stdout);
+			}
 			if (c == KEY_REDRAW)
 				continue;       /* drawn again, for the new size */
 			if ((c == 'd' || c == 'D') && !make_it_default)
@@ -1226,13 +1247,9 @@ void change_translations(void)
 				make_it_default = TRUE;   /* (and the number next) */
 				continue;
 			}
-			if (!isdigit(c) && (digit = find_char(digit_letters, tolower(c))) != NULL)
-				c = "1234567890"[digit - digit_letters];
 			if (!isdigit(c))
-				return;
+				return;         /* x, Esc, Enter: back */
 			n = c - '0';
-			if (n < 1 || n > count)
-				return;
 			break;
 		}
 		for (i = first; i < count && i < first + per_page; i++)

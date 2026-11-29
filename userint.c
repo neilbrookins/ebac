@@ -1921,11 +1921,12 @@ get_command:    scr_mode("passage");
                         }
                         if (!check_limits(last_shown + 1))
                         {
-                                printf("Error!  Can't advance one verse.");
-                                printf(" You are at the END.\n");
-#                               ifdef VMS
-                                        putchar('\r');
-#                               endif
+                                /* at the end: a beep, as for a screen on
+                                   (the designer, November 28, 2026: it
+                                   said "Error! Can't advance one verse.
+                                   You are at the END.") */
+                                putchar('\7');     /* beep */
+                                fflush(stdout);
                                 goto get_command;
                         }
                         if (is_tall(last_shown + 1))
@@ -2171,7 +2172,7 @@ static void view_match_list(long int *verse_list)
                 rev_printf("?");
                 printf(" for menu.)");
                 fflush(stdout);
-                scr_mode("list");
+list_key:       scr_mode("list");
                 switch (ui = tolower(screen_key()))
                 {
                 case KEY_REDRAW: /* CTRL-L, or the window was resized */
@@ -2183,17 +2184,34 @@ static void view_match_list(long int *verse_list)
 ** a screen each (the designer, November 18, 2026: before, they brought up
 ** the help).
 */
+/*
+** Past either end: a beep, the screen as it is, as on the passage (the
+** designer, November 28, 2026: on, it showed a screen with only "--End of
+** list--"; back, the first screen again, with nothing to say why).
+*/
                 case 'n':
                 case ' ':
                 case '.':
 		case 0x16: /* Page Down on MM/1 */
 		case 0xe: /* Down Arrow on MM/1 */
+                        if (cur_verse == 0)     /* the end is showing */
+                        {
+                                putchar('\7');     /* beep */
+                                fflush(stdout);
+                                goto list_key;
+                        }
                         i--;
                         break;
                 case 'p':
                 case ',':
 		case 0x1a: /* Page Up on MM/1 */
 		case 0x10: /* Up Arrow on MM/1 */
+                   if (first_i == 0)    /* the beginning is showing */
+                   {
+                      putchar('\7');        /* beep */
+                      fflush(stdout);
+                      goto list_key;
+                   }
                    num_lines = s_lines;
                    n = 0; /* entries that fit on the previous screen */
                    for(;;)

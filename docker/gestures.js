@@ -537,9 +537,11 @@
             return forward ? "\x15n\r" : "\x15p\r";
         }
         if (Math.abs(dx) > Math.abs(dy)) {      /* left or right */
+            /* back (on the main menu, which has none, x isn't a choice:
+               EBaC beeps, as for any key it can't do there) */
             if (mode === "passage" || mode === "list" || mode === "trans" ||
-                    mode === "transenter")
-                return "x";                     /* back */
+                    mode === "transenter" || mode === "menu")
+                return "x";
             if (mode === "search") {            /* move the cursor */
                 if (dx < 0)
                     /* (CTRL-A, CTRL-E: the left and right ends as the line
@@ -561,6 +563,12 @@
         }
         if (mode === "list" || mode === "transenter")
             return forward ? " " : "p";
+        /* the menus and the short list of translations (one page): the
+           arrows, as the mouse's wheel sends, which they don't use, so EBaC
+           beeps, rather than nothing at all (the designer, November 28,
+           2026; not n and p: on the Add menu, P is Project Gutenberg) */
+        if (mode === "menu" || mode === "trans")
+            return forward ? "\x0e" : "\x10";
         if (mode === "search")      /* the history: Down and Up arrows */
             return forward ? "\x0e" : "\x10";
         if (mode === "passage") {

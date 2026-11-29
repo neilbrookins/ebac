@@ -703,6 +703,69 @@ for (const [name, view] of [
         await off.close();
     }
 
+    // a command EBaC knows but can't do, a beep and the screen as it is
+    // (the designer, November 28, 2026): . at the Bible's end (it said
+    // "Error! Can't advance one verse."); on and back past the search
+    // results' ends (a screen with only "--End of list--", and the first
+    // again); a number not on the short list of translations (back to the
+    // main menu); and on a phone, swipes on the main menu (nothing)
+    {
+        const bp = await browser.newPage();
+        await bp.setViewport({ width: 1200, height: 900 });
+        await bp.goto("http://localhost:8097/", { waitUntil: "load" });
+        await check(bp, "the main menu, for beeps", "Main Menu");
+        const bells = () => bp.evaluate(() => window.ebacBells);
+        const rang = async (what, key, stays) => {
+            const b0 = await bells();
+            await keys(bp, key);
+            await sleep(700);
+            const b1 = await bells(), now = await screen(bp);
+            report(b1 === b0 + 1 && now.includes(stays) && !now.includes("Error!"),
+                   `${what}: a beep (${b1 - b0}), ${JSON.stringify(stays)} still shown`);
+        };
+        await keys(bp, "v");
+        await keys(bp, "revelation\r");
+        await keys(bp, "22\r");
+        await keys(bp, "21\r");
+        await check(bp, "V: Revelation 22:21", "22:21");
+        await rang(". at the Bible's end", ".", "22:21");
+        await keys(bp, "x");
+        await check(bp, "the main menu, after Revelation", "Main Menu");
+        await keys(bp, "s");
+        await keys(bp, "jesus wept\r");
+        await check(bp, "S: jesus wept", "11:35");
+        await rang("n past the results' end", "n", "11:35");
+        await rang("p before the results' beginning", "p", "11:35");
+        await keys(bp, "x");
+        await check(bp, "the main menu, after the results", "Main Menu");
+        await keys(bp, "c");
+        await check(bp, "C: the translations", "1)");
+        await rang("0, not on the list of translations", "0", "1)");
+        await keys(bp, "x");
+        await check(bp, "x: back from the translations", "Main Menu");
+        await bp.close();
+
+        const pp = await browser.newPage();
+        await pp.setViewport({ width: 412, height: 923, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
+        await pp.goto("http://localhost:8097/", { waitUntil: "load" });
+        await check(pp, "a phone: the main menu, for swipes", "Main Menu");
+        const swipe = async (dx, dy) => {
+            const x = 206, y = 460;
+            await pp.touchscreen.touchStart(x, y);
+            for (let i = 1; i <= 5; i++) await pp.touchscreen.touchMove(x + dx * i / 5, y + dy * i / 5);
+            await pp.touchscreen.touchEnd();
+            await sleep(700);
+        };
+        for (const [what, dx, dy] of [["a swipe up", 0, -100], ["a swipe down", 0, 100], ["a swipe left", -150, 0]]) {
+            const b0 = await pp.evaluate(() => window.ebacBells);
+            await swipe(dx, dy);
+            const b1 = await pp.evaluate(() => window.ebacBells);
+            report(b1 === b0 + 1 && (await screen(pp)).includes("Main Menu"),
+                   `${what} on the main menu: a beep (${b1 - b0}), the menu still shown`);
+        }
+        await pp.close();
+    }
+
     // the settings button in the corner (this page's own; the app and the
     // Docker image have theirs in their settings): Beep and Flash turned
     // off there, kept after the page is opened again; the bell then rings
