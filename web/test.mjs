@@ -582,9 +582,11 @@ for (const [name, view] of [
                 page.on("request", hold);
                 await keys(page, "17\r");
                 const turns = new Set();
-                // (until it has turned a few times, or 12 seconds: its page
-                // and version are asked for first, which may take a while)
-                for (let i = 0; i < 120 && turns.size < 3; i++) {
+                // (until it has turned a few times, or 30 seconds: its page
+                // and version are asked for first, which may take a while;
+                // 12 seconds, till December 6, 2026, when Gutenberg's
+                // answers began to take longer)
+                for (let i = 0; i < 300 && turns.size < 3; i++) {
                     const [line, x] = await page.evaluate(() => {
                         const b = window.term.buffer.active;
                         return [b.getLine(b.baseY + b.cursorY).translateToString(true), b.cursorX];
