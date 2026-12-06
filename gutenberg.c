@@ -26,13 +26,16 @@
 /* ---- The texts this importer knows (add-gutenberg.sh's KNOWN) ----------
 **
 ** A line per text: its ebook number, short name(s), format, title and
-** language; then a line per book: "book", its name (as EBaC shows it), and
-** the start of the heading that begins it in the text ("text": a book
-** without chapters or verses; "translation": one of several in a text).
-** The formats: see add-gutenberg.sh, and split_chapters() and the others
-** below.
+** language (and, after its code, the language's names in English and its
+** own: English if not given); then a line per book: "book", its name (as
+** EBaC shows it), and the start of the heading that begins it in the text
+** ("text": a book without chapters or verses; "translation": one of
+** several in a text). The formats: see add-gutenberg.sh, and
+** split_chapters() and the others below; "numbered", the newest, is
+** described by "layout" lines (see gn_split()), so that a text laid out
+** as one already known needs only its lines here.
 */
-static const char *gb_known =
+static const char gb_builtin[] =
 "16955\tYUSUFALI-PG PICKTHALL-PG SHAKIR-PG\tsidebyside\tThe Qur'an in three translations\ten\n"
 "translation\tY\tYUSUFALI-PG\n"
 "translation\tP\tPICKTHALL-PG\n"
@@ -135,7 +138,151 @@ static const char *gb_known =
 "book\t4 Nephi\tFOURTH NEPHI\n"
 "book\tMormon\tTHE BOOK OF MORMON\n"
 "book\tEther\tTHE BOOK OF ETHER\n"
-"book\tMoroni\tTHE BOOK OF MORONI\n";
+"book\tMoroni\tTHE BOOK OF MORONI\n"
+"2100\tSVB-PG\tnumbered\tBibeln, Gamla och Nya Testamentet\tsv\tSwedish\tsvenska\n"
+"layout\tverse\tc:v\n"
+"book\tF\303\266rsta Mosebok (Genesis)\tF\303\266rsta Mosebok (Genesis)\n"
+"book\tAndra Mosebok (Exodus)\tAndra Mosebok (Exodus)\n"
+"book\tTredje Mosebok (Leviticus)\tTredje Mosebok (Leviticus)\n"
+"book\tFj\303\244rde Mosebok (Numeri)\tFj\303\244rde Mosebok (Numeri)\n"
+"book\tFemte Mosebok (Deuteronomium)\tFemte Mosebok (Deuteronomium)\n"
+"book\tJosua\tJosua\n"
+"book\tDomarboken\tDomarboken\n"
+"book\tRut\tRut\n"
+"book\tF\303\266rsta Samuelsboken\tF\303\266rsta Samuelsboken\n"
+"book\tAndra Samuelsboken\tAndra Samuelsboken\n"
+"book\tF\303\266rsta Konungaboken\tF\303\266rsta Konungaboken\n"
+"book\tAndra Konungaboken\tAndra Konungaboken\n"
+"book\tF\303\266rsta Kr\303\266nikeboken\tF\303\266rsta Kr\303\266nikeboken\n"
+"book\tAndra Kr\303\266nikeboken\tAndra Kr\303\266nikeboken\n"
+"book\tEsra\tEsra\n"
+"book\tNehemja\tNehemja\n"
+"book\tEster\tEster\n"
+"book\tJob\tJob\n"
+"book\tPsaltaren\tPsaltaren\n"
+"book\tOrdspr\303\245ksboken\tOrdspr\303\245ksboken\n"
+"book\tPredikaren\tPredikaren\n"
+"book\tH\303\266ga Visan\tH\303\266ga Visan\n"
+"book\tJesaja\tJesaja\n"
+"book\tJeremia\tJeremia\n"
+"book\tKlagovisorna\tKlagovisorna\n"
+"book\tHesekiel\tHesekiel\n"
+"book\tDaniel\tDaniel\n"
+"book\tHosea\tHosea\n"
+"book\tJoel\tJoel\n"
+"book\tAmos\tAmos\n"
+"book\tObadja\tObadja\n"
+"book\tJona\tJona\n"
+"book\tMika\tMika\n"
+"book\tNahum\tNahum\n"
+"book\tHabackuk\tHabackuk\n"
+"book\tSefanja\tSefanja\n"
+"book\tHaggai\tHaggai\n"
+"book\tSakarja\tSakarja\n"
+"book\tMalaki\tMalaki\n"
+"book\tEvangelium enligt Matteus\tEvangelium enligt Matteus\n"
+"book\tEvangelium enligt Markus\tEvangelium enligt Markus\n"
+"book\tEvangelium enligt Lukas\tEvangelium enligt Lukas\n"
+"book\tEvangelium enligt Johannes\tEvangelium enligt Johannes\n"
+"book\tApostlag\303\244rningarna\tApostlag\303\244rningarna\n"
+"book\tPaulus' brev till romarna\tPaulus' brev till romarna\n"
+"book\tPaulus' f\303\266rsta brev till korintierna\tPaulus' f\303\266rsta brev till korintierna\n"
+"book\tPaulus' andra brev till korintierna\tPaulus' andra brev till korintierna\n"
+"book\tPaulus' brev till galaterna\tPaulus' brev till galaterna\n"
+"book\tPaulus' brev till efesierna\tPaulus' brev till efesierna\n"
+"book\tPaulus' brev till filipperna\tPaulus' brev till filipperna\n"
+"book\tPaulus' brev till kolosserna\tPaulus' brev till kolosserna\n"
+"book\tPaulus' f\303\266rsta brev till tessalonikerna\tPaulus' f\303\266rsta brev till tessalonikerna\n"
+"book\tPaulus' andra brev till tessalonikerna\tPaulus' andra brev till tessalonikerna\n"
+"book\tPaulus' f\303\266rsta brev till Timoteus\tPaulus' f\303\266rsta brev till Timoteus\n"
+"book\tPaulus' andra brev till Timoteus\tPaulus' andra brev till Timoteus\n"
+"book\tPaulus' brev till Titus\tPaulus' brev till Titus\n"
+"book\tPaulus' brev till Filemon\tPaulus' brev till Filemon\n"
+"book\tBrevet till hebr\303\251erna\tBrevet till hebr\303\251erna\n"
+"book\tPetrus' f\303\266rsta brev\tPetrus' f\303\266rsta brev\n"
+"book\tPetrus' andra brev\tPetrus' andra brev\n"
+"book\tJohannes' f\303\266rsta brev\tJohannes' f\303\266rsta brev\n"
+"book\tJohannes' andra brev\tJohannes' andra brev\n"
+"book\tJohannes' tredje brev\tJohannes' tredje brev\n"
+"book\tJakobs' brev\tJakobs' brev\n"
+"book\tJudas' brev\tJudas' brev\n"
+"book\tJohannes' uppenbarelse\tJohannes' uppenbarelse\n"
+"2143\tDNT-PG\tnumbered\tBibelen, Det nye Testamente\tda\tDanish\tdansk\n"
+"layout\tverse\tc-v.\n"
+"layout\tverse\tv.\n"
+"layout\tchapter\t% #\n"
+"layout\tmark\t(Kap. #.)\n"
+"layout\tmark\t(Kap.#.)\n"
+"layout\tmark\t(Kap.#)\n"
+"book\tMatth\303\246us-Evangeliet\tMatt.\n"
+"book\tMarkus-Evangeliet\tMarkus\n"
+"book\tLukas-Evangeliet\tLukas\n"
+"book\tJohannes-Evangeliet\tJohannes\n"
+"book\tApostelenes Gerninger\tApostelenes gerninger\n"
+"book\tPaulus's Brev til Romerne\tRomerne\n"
+"book\tPaulus's f\303\270rste Brev til Korinthierne\t1.Korinterne\n"
+"book\tPaulus's andet Brev til Korinthierne\t2.Korinterne\n"
+"book\tPaulus's Brev til Galaterne\tGalaterne\n"
+"book\tPaulus's Brev til Efeserne\tEfeserne\n"
+"book\tPaulus's Brev til Filippenserne\tFilipperne\n"
+"book\tPaulus's Brev til Kolossenserne\tKolossenserne\n"
+"book\tPaulus's f\303\270rste Brev til Thessalonikerne\t1.Tessalonikerne\n"
+"book\tPaulus's andet Brev til Thessalonikerne\t2.Tessalonikerne\n"
+"book\tPaulus's f\303\270rste Brev til Timotheus\t1.Timoteus\n"
+"book\tPaulus's andet Brev til Timotheus\t2.Timoteus\n"
+"book\tPaulus's Brev til Titus\tTitus\n"
+"book\tPaulus's Brev til Filemon\tFilemon\n"
+"book\tBrevet til Hebr\303\246erne\tHebr\303\246erne\n"
+"book\tJakobs Brev\tJakob\n"
+"book\tPeters f\303\270rste Brev\t1.Peter\n"
+"book\tPeters andet Brev\t2.Peter\n"
+"book\tJohannes's f\303\270rste Brev\t1.Johannes\n"
+"book\tJohannes's andet Brev\t2.Johannes\n"
+"book\tJohannes's tredje Brev\t3.Johannes\n"
+"book\tJudas's Brev\tJudas\n"
+"book\tJohannes's Aabenbaring\tAabenbaringen\n"
+"64440\tPLATTNT-PG\tnumbered\tDat Nie Testament vun unsen Herrn un Heiland Jesus Christus\tnds\tLow German\tPlattd\303\274\303\274tsch\n"
+"layout\tverse\tv.\n"
+"layout\tchapter\tDat #. Kapitel.\n"
+"layout\tchapter\tDe #. Psalm.\n"
+"book\tEvangelium St. Matth\303\244i\tEvangelium St. Matth\303\244i.\n"
+"book\tEvangelium St. Marci\tEvangelium St. Marci.\n"
+"book\tEvangelium vun St. Lukas\tEvangelium vun St. Lukas.\n"
+"book\tEvangelium St. Johannis\tEvangelium St. Johannis.\n"
+"book\tDe Apostelgeschicht vun den heiligen Lukas schreben\tDe Apostelgeschicht vun den heiligen Lukas schreben.\n"
+"book\tDe Epistel St. Pauli an de R\303\266mer\tDe Epistel St. Pauli an de R\303\266mer.\n"
+"book\tDe erste Epistel Pauli an de Corinther\tDe erste Epistel Pauli an de Corinther.\n"
+"book\tDe anner Epistel Pauli an de Corinther\tDe anner Epistel Pauli an de Corinther.\n"
+"book\tDe Epistel St. Pauli an de Galater\tDe Epistel St. Pauli an de Galater.\n"
+"book\tDe Epistel Pauli an de Epheser\tDe Epistel Pauli an de Epheser.\n"
+"book\tDe Epistel St. Pauli an de Philipper\tDe Epistel St. Pauli an de Philipper.\n"
+"book\tDe Epistel St. Pauli an de Kolosser\tDe Epistel St. Pauli an de Kolosser.\n"
+"book\tDe eerste Epistel St. Pauli an de Thessalonicher\tDe eerste Epistel St. Pauli an de Thessalonicher.\n"
+"book\tDe anner Epistel St. Pauli an de Thessalonicher\tDe anner Epistel St. Pauli an de Thessalonicher.\n"
+"book\tDe eerste Epistel St. Pauli an Timotheus\tDe eerste Epistel St. Pauli an Timotheus.\n"
+"book\tDe anner Epistel St. Pauli an Timotheus\tDe anner Epistel St. Pauli an Timotheus.\n"
+"book\tDe Epistel St. Pauli an Titus\tDe Epistel St. Pauli an Titus.\n"
+"book\tDe Epistel St. Pauli an Philemon\tDe Epistel St. Pauli an Philemon.\n"
+"book\tDe eerste Epistel St. Petri\tDe eerste Epistel St. Petri.\n"
+"book\tDe anner Epistel St. Petri\tDe anner Epistel St. Petri.\n"
+"book\tDe eerste Epistel St. Johannis\tDe eerste Epistel St. Johannis.\n"
+"book\tDe anner Epistel St. Johannis\tDe anner Epistel St. Johannis.\n"
+"book\tDe dr\303\274dde Epistel St. Johannis\tDe dr\303\274dde Epistel St. Johannis.\n"
+"book\tDe Epistel an de Ebr\303\244ers\tDe Epistel an de Ebr\303\244ers.\n"
+"book\tDe Epistel St. Jakobi\tDe Epistel St. Jakobi.\n"
+"book\tDe Epistel St. Jud\303\244\tDe Epistel St. Jud\303\244.\n"
+"book\tDe Apenbarung vun St. Johannes, de Theolog\tDe Apenbarung vun St. Johannes, de Theolog.\n"
+"book\tDat Psalmbok vun David\tDat Psalmbok vun David.\n";
+
+/* The list in use: the one above; and, before it, what --known FILE gives,
+   so that a text's layout can be tried, and tested, without building EBaC
+   again (its lines as above; a number in both, the file's) */
+static char *gb_known_extra = NULL;
+
+static const char *gb_known_now(void)
+{
+        return (gb_known_extra != NULL ? gb_known_extra : gb_builtin);
+}
 
 /* The address of an ebook's plain text in UTF-8, from its number, and of
    its page (title, last update, copyright status); as add-gutenberg.sh */
@@ -420,8 +567,10 @@ static int gb_read_body(const char *path)
 /* The text's book (and other) lines, from KNOWN */
 typedef struct
 {
-        char kind[16];          /* "book", "text", "translation" */
-        char *a, *b;            /* its name and heading; or key and name */
+        char kind[16];          /* "book", "text", "translation", "layout" */
+        char *a, *b;            /* its name and heading; or key and name;
+                                   or (layout) what and how */
+        char *c;                /* (a book's chapter lines, if its own) */
 } GbDetail;
 
 static GbDetail gb_detail[200];
@@ -431,7 +580,7 @@ static int gb_ndetail = 0;
    if it isn't there. With details, its book lines into gb_detail. */
 static int gb_known_line(const char *number, char **f, int details)
 {
-        const char *p = gb_known, *e;
+        const char *p = gb_known_now(), *e;
         int this = FALSE, found = FALSE, n, k;
         char *line, *field[8];
 
@@ -454,12 +603,14 @@ static int gb_known_line(const char *number, char **f, int details)
                         field[n] = (char *) "";
                 if (all_digits(field[0]))
                 {
+                        if (found)
+                                break;  /* (its first: --known's, if there) */
                         /* (awk's $1 == n: as numbers, if both are) */
                         this = all_digits(number) ? strtol(field[0], NULL, 10) == strtol(number, NULL, 10)
                                                   : strcmp(field[0], number) == 0;
                         if (this)
                         {
-                                for (k = 0; k < 5; k++)
+                                for (k = 0; k < 7; k++)
                                         f[k] = field[k];
                                 found = TRUE;
                         }
@@ -467,11 +618,13 @@ static int gb_known_line(const char *number, char **f, int details)
                 }
                 if (this && details && gb_ndetail < 200 &&
                     (strcmp(field[0], "book") == 0 || strcmp(field[0], "text") == 0 ||
-                     strcmp(field[0], "front") == 0 || strcmp(field[0], "translation") == 0))
+                     strcmp(field[0], "front") == 0 || strcmp(field[0], "translation") == 0 ||
+                     strcmp(field[0], "layout") == 0))
                 {
                         sprintf(gb_detail[gb_ndetail].kind, "%.15s", field[0]);
                         gb_detail[gb_ndetail].a = field[1];
                         gb_detail[gb_ndetail].b = field[2];
+                        gb_detail[gb_ndetail].c = field[3];
                         gb_ndetail++;
                 }
         }
@@ -1491,6 +1644,810 @@ static void gb_split_verses(const char *folder)
 }
 
 /* ------------------------------------------------------------------------
+** The "numbered" format (the designer, December 6, 2026: toward an importer
+** that works out more of each text by itself, and needs less of it said):
+** a text whose verses are numbered at the start of their lines, described
+** by its "layout" lines in KNOWN, not by code of its own:
+**
+**   layout  verse    STYLE   how a verse's number is written, at the start
+**                            of a line: "c:v" (1:1, 001:001, 1:1.), "c-v."
+**                            (13-1.: a chapter's verse 1, printed before its
+**                            heading), "v." (1.), "v" (1); one line each
+**   layout  chapter  TEXT    a line that starts a chapter: "#" is its
+**                            number, "%" the book's heading ("Dat #.
+**                            Kapitel.", "% #" for "Matt. 5"); a book's own
+**                            in its "book" line, after its heading
+**   layout  mark     TEXT    the same, within a line ("(Kap. #.)")
+**
+** Each book starts at its heading (its "book" line): a line that is it, or
+** it and a chapter's number. Worked out from the text, not said: whether a
+** verse's lines go on indented under its number (otherwise each verse is a
+** paragraph of its own), and whether a blank line comes before every verse
+** (so that a line of a verse starting "1. Cor." isn't taken for verse 1).
+**
+** As the other formats: what comes before book 1, and a book's heading and
+** what follows it before its first chapter, are its chapter 0, a row each;
+** a paragraph before a chapter's verse 1, after its heading (its summary,
+** a psalm's title), is its verse 0. A paragraph between two verses is a
+** heading of the verse after it if it looks like one (centred, or in
+** capitals), else a note on the verse before it (its "- "), as are those at
+** a book's end (a footnote, an epistle's subscription). A line without
+** letters or digits ("----") is the page's layout, and is left out. A
+** chapter whose verse 1 has no number (the chapter's number printed in its
+** place) has as its verse 1 the paragraph before its verse 2.
+**
+** Numbers are kept as printed: a verse the translation leaves out is left
+** out (a gap); a verse printed with the next chapter's number, but going on
+** from the verse before it, stays in its chapter. Each is counted, and
+** said, so a new text can be checked.
+*/
+#define GN_GAP 10               /* verses left out at most, in a row */
+#define GN_STYLES 4
+#define GN_TEMPLATES 8
+#define GN_CENTRED 6            /* (columns: the margins of a centred line
+                                   differ by this, at most; and it is
+                                   indented twice as far, at least) */
+static struct
+{
+        char *folder, *outpath;
+        FILE *out;
+        long b, nb, verses, wrap, width, chap, vnum, pending, label_c, label_v, line;
+        long gaps, notes, joined, headings, unnumbered, misnumbered, unheaded, repeated, dropped;
+        int have, intro_mode, blank, indented, blank_verses, in_para, para_head, after_mark;
+        char *text, *lead, *next_lead, *notes_s, *v0, *para;
+        GbList intro, paras;    /* paras: paragraphs not yet placed; their
+                                   first character "=" if like a heading, else
+                                   " " */
+        char *bookname[200], *heading[200], *chapter_t[200];
+        long counted[200];
+        char *style[GN_STYLES], *chap_t[GN_TEMPLATES], *mark_t[GN_TEMPLATES];
+        int nstyle, nchap_t, nmark_t;
+} gn;
+
+/* a template's match at s: its length, and its number in *n ("#"), or -1;
+   "%" is the book's heading, h */
+static long gn_template(const char *s, const char *t, const char *h, long *n)
+{
+        const char *p = s;
+        size_t hl;
+
+        *n = -1;
+        for (; *t != '\0'; t++)
+        {
+                if (*t == '#')
+                {
+                        if (!isdigit(UCHAR(*p)))
+                                return (-1);
+                        *n = strtol(p, NULL, 10);
+                        while (isdigit(UCHAR(*p)))
+                                p++;
+                }
+                else if (*t == '%')
+                {
+                        hl = strlen(h);
+                        if (hl == 0 || strncmp(p, h, hl) != 0)
+                                return (-1);
+                        p += hl;
+                }
+                else if (*p++ != *t)
+                        return (-1);
+        }
+        return ((long) (p - s));
+}
+
+/* line (trimmed) a chapter's: its number, or -1 */
+static long gn_chapter_line(const char *t, long b)
+{
+        long i, n, len;
+        const char *h = b > 0 ? gn.heading[b] : "";
+
+        if (b > 0 && gn.chapter_t[b][0] != '\0' &&
+            (len = gn_template(t, gn.chapter_t[b], h, &n)) > 0 && t[len] == '\0' && n >= 0)
+                return (n);
+        for (i = 0; i < gn.nchap_t; i++)
+                if ((len = gn_template(t, gn.chap_t[i], h, &n)) > 0 && t[len] == '\0' && n >= 0)
+                        return (n);
+        return (-1);
+}
+
+/* a chapter's mark within t: where (from 0), its length, its number */
+static long gn_mark(const char *t, long *len, long *n)
+{
+        long i, at;
+
+        for (at = 0; t[at] != '\0'; at++)
+                for (i = 0; i < gn.nmark_t; i++)
+                        if ((*len = gn_template(t + at, gn.mark_t[i], "", n)) > 0 && *n >= 0)
+                                return (at);
+        return (-1);
+}
+
+/* t (trimmed) starts with a verse's number in one of the text's styles:
+   the length of it and the spaces after it; its chapter (-1 if the style
+   has none) and verse */
+static long gn_number_at(const char *t, long *c, long *v)
+{
+        const char *p, *q;
+        long i, a, b2;
+
+        for (i = 0; i < gn.nstyle; i++)
+        {
+                const char *s = gn.style[i];
+
+                p = t;
+                if (!isdigit(UCHAR(*p)))
+                        return (0);
+                a = strtol(p, NULL, 10);
+                while (isdigit(UCHAR(*p)))
+                        p++;
+                b2 = -1;
+                if (strcmp(s, "c:v") == 0 || strcmp(s, "c-v.") == 0)
+                {
+                        if (*p != s[1] || !isdigit(UCHAR(p[1])))
+                                continue;
+                        p++;
+                        b2 = strtol(p, NULL, 10);
+                        while (isdigit(UCHAR(*p)))
+                                p++;
+                        if (s[1] == ':' && (*p == '.' || *p == ':'))
+                                p++;
+                        else if (s[1] == '-' && *p++ != '.')
+                                continue;
+                }
+                else if (strcmp(s, "v.") == 0)
+                {
+                        if (*p++ != '.')
+                                continue;
+                }
+                else if (strcmp(s, "v") != 0)
+                        continue;
+                /* (a space after it; or, after "c:v", punctuation:
+                   "039:001--efter") */
+                if (*p != ' ' && *p != '\0' &&
+                    !(s[1] == ':' && UCHAR(*p) < 128 && ispunct(UCHAR(*p)) && *p != ':' && *p != ','))
+                        continue;
+                for (q = p; *q == ' '; q++)
+                        ;
+                if (b2 >= 0)
+                {
+                        *c = a;
+                        *v = b2;
+                }
+                else
+                {
+                        *c = -1;
+                        *v = a;
+                }
+                return ((long) (q - t));
+        }
+        return (0);
+}
+
+/* (a verse printed as its number alone, the translation leaving it out,
+   "017:021": kept, empty, so the numbers after it stay where they are) */
+static void gn_put(long c, long v, const char *text)
+{
+        if (text[0] == '\0' && c > 0 && v == 0)
+                return;
+        if (gn.out != NULL)
+                fprintf(gn.out, "[%ld:%ld]%s%s\n", c, v, text[0] == '\0' ? "" : " ", text);
+        gn.verses++;
+        if (c > 0 && v > 0)
+                gn.counted[gn.b]++;
+}
+
+/* the verse read so far, written: its headings, its words, its notes */
+static void gn_flush_verse(void)
+{
+        char *s = gn.lead;
+
+        if (!gn.have)
+                return;
+        if (gn.text[0] != '\0')
+                s = s[0] == '\0' ? gb_plain(gn.text) : gb_cat3(s, " \t ", gb_plain(gn.text));
+        if (gn.notes_s[0] != '\0')
+                s = s[0] == '\0' ? gb_cat("\t", gn.notes_s) : gb_cat3(s, " \t ", gn.notes_s);
+        /* (its number as printed, if misprinted) */
+        if (gn.label_c > 0 || gn.label_v > 0)
+        {
+                if (gn.out != NULL)
+                        fprintf(gn.out, "[%ld:%ld]%s%s\n", gn.label_c > 0 ? gn.label_c : gn.chap,
+                                gn.label_v > 0 ? gn.label_v : gn.vnum, s[0] == '\0' ? "" : " ", s);
+                gn.verses++;
+                if (gn.vnum > 0)
+                        gn.counted[gn.b]++;
+        }
+        else
+                gn_put(gn.chap, gn.vnum, s);
+        gn.label_c = gn.label_v = 0;
+        gn.have = FALSE;
+        gn.text = gn.notes_s = gb_s("");
+        gn.lead = gn.next_lead;         /* (the headings of the verse after) */
+        gn.next_lead = gb_s("");
+}
+
+/* the paragraph being read, done: kept with those not yet placed */
+static void gn_end_para(void)
+{
+        if (!gn.in_para)
+                return;
+        gb_push(&gn.paras, gb_cat(gn.para_head ? "=" : " ", gb_plain(gn.para)));
+        gn.in_para = FALSE;
+        gn.para = gb_s("");
+}
+
+static int gn_heading_like(const char *t)
+{
+        return (gp_heading_like(t));
+}
+
+/* the paragraphs not yet placed, placed: as more of the verse before them,
+   or headings of the next verse, or its chapter's verse 0, or notes. how:
+   'n' a book's end (notes: a footnote, an epistle's subscription), 'h' a
+   verse next (headings its, the rest the verse before's), '0' its
+   chapter's verse 0, 'c' a chapter line next (headings to its verse 0) */
+static void gn_place(int how)
+{
+        long i;
+        char *p, *part;
+
+        gn_end_para();
+        for (i = 1; i <= gn.paras.n; i++)
+        {
+                p = gb_at(&gn.paras, i);
+                part = p + 1;
+                if (how == '0' || (how == 'c' && p[0] == '='))
+                        gn.v0 = gp_part(gn.v0, part);
+                else if (how == 'h' && (p[0] == '=' || gn_heading_like(part)))
+                {
+                        gn.next_lead = gn.next_lead[0] == '\0' ? gb_cat("\t= ", part)
+                                                               : gb_cat3(gn.next_lead, " \t = ", part);
+                        gn.headings++;
+                }
+                else if (gn.have && how != 'n')
+                {
+                        /* (more of the verse before it, after a blank line:
+                           Psalm 11:1 after its title) */
+                        gn.text = gb_cat3(gn.text, " ", part);
+                        gn.joined++;
+                }
+                else if (gn.have)
+                {
+                        gn.notes_s = gn.notes_s[0] == '\0' ? gb_cat("- ", part)
+                                                           : gb_cat3(gn.notes_s, " \t - ", part);
+                        gn.notes++;
+                }
+                else            /* (before any verse: its chapter's verse 0) */
+                        gn.v0 = gp_part(gn.v0, part);
+        }
+        gn.paras.n = 0;
+}
+
+static void gn_start_book(long k)
+{
+        char *f;
+        long i, carry = 0;
+        GbList title = { NULL, 0, 0 };
+
+        if (gn.b > 0)
+        {
+                /* (centred paragraphs last, before the next book's heading: its
+                   title page, so its chapter 0: "De Psalmen na de plattdütsche
+                   Öwersettung...") */
+                gn_end_para();
+                while (carry < gn.paras.n && gb_at(&gn.paras, gn.paras.n - carry)[0] == '=')
+                        carry++;
+                for (i = gn.paras.n - carry + 1; i <= gn.paras.n; i++)
+                        gb_push(&title, gb_at(&gn.paras, i) + 1);
+                gn.paras.n -= carry;
+                gn_place('n');
+                gn_flush_verse();
+                if (gn.intro_mode)
+                        gb_put_intro(&gn.intro, gn.wrap, gn_put, TRUE);
+                gb_close(gn.outpath);
+                gn.out = NULL;
+        }
+        gn.b = k;
+        f = gb_file_of(gn.bookname[k]);
+        gn.outpath = gb_cat3(gn.folder, "/", f);
+        gn.out = gb_out(gn.outpath);
+        gb_print(gb_cat(gn.folder, "/booklist"), f, "");
+        gb_print(gb_cat(gn.folder, "/booknames"), gn.bookname[k], "");
+        gn.intro_mode = TRUE;
+        gn.chap = gn.vnum = gn.pending = 0;
+        gn.have = FALSE;
+        gn.text = gn.lead = gn.next_lead = gn.notes_s = gn.v0 = gb_s("");
+        for (i = 1; i <= title.n; i++)
+        {
+                gb_push(&gn.intro, gb_at(&title, i));
+                gb_push(&gn.intro, gb_s(""));
+        }
+        gb_list_free(&title);
+}
+
+/* t is book k's heading: it, or it and a chapter's number */
+static int gn_is_heading(const char *t, long k)
+{
+        size_t n = strlen(gn.heading[k]);
+        const char *p;
+
+        if (strncmp(t, gn.heading[k], n) != 0)
+                return (FALSE);
+        if (t[n] == '\0')
+                return (TRUE);
+        if (t[n] != ' ')
+                return (FALSE);
+        for (p = t + n; *p == ' '; p++)
+                ;
+        return (all_digits(p));
+}
+
+/* a new chapter, c, starts with verse v (1; 2 if its verse 1 has no
+   number): its chapter 0 or verse 0 first */
+static void gn_new_chapter(long c, long v)
+{
+        char *one = NULL, msg[4600];
+
+        gn_end_para();
+        if (v == 2)
+        {
+                /* (its verse 1: the paragraph before verse 2) */
+                if (gn.paras.n == 0)
+                {
+                        sprintf(msg, "%.1000s %ld starts at verse 2, with nothing before it",
+                                gn.bookname[gn.b], c);
+                        gb_fail(msg);
+                }
+                one = gb_at(&gn.paras, gn.paras.n) + 1;
+                gn.paras.n--;
+                gn.unnumbered++;
+        }
+        gn_place('0');
+        gn_flush_verse();
+        if (gn.intro_mode)
+        {
+                gb_put_intro(&gn.intro, gn.wrap, gn_put, TRUE);
+                gn.intro_mode = FALSE;
+        }
+        if (gn.v0[0] != '\0')
+                gn_put(c, 0, gn.v0);
+        gn.v0 = gb_s("");
+        gn.chap = c;
+        gn.pending = 0;
+        if (one != NULL)
+        {
+                gn.vnum = 1;
+                gn.have = TRUE;
+                gn.text = gb_s(one);
+                gn_flush_verse();
+        }
+        gn.vnum = v - 1;
+}
+
+/* the number of the next line that starts with one (a verse's, it may be),
+   after the line being read: FALSE if none soon */
+static int gn_next_number(long *c, long *v)
+{
+        long k;
+
+        for (k = gn.line + 1; k <= gb_body.n && k <= gn.line + 200; k++)
+                if (gn_number_at(gb_trim(gb_at(&gb_body, k)), c, v) > 0)
+                        return (TRUE);
+        return (FALSE);
+}
+
+/* t (trimmed) starts a verse, numbered as the verses before it lead one to
+   expect, or the next one does: its length to its words; else 0. forced:
+   after a chapter's mark, with no blank line before it. In turn:
+     a chapter's verse 1;
+     a chapter's verse 2, its verse 1 the paragraph before it, unnumbered;
+     the same verse again (more of it, on a line of its own);
+     the next verse (or one further on: those between left out), in this
+       chapter; or, if the verse after it is the next but one, the next,
+       misprinted ("26." for 20, before "21.");
+     the next verse, its chapter's heading before it, a verse early;
+     the next verse, printed with the next chapter's number;
+     the next verse, misprinted, the verse after it the next but one;
+     the next chapter's verse 1, its heading left out, or its number
+       misprinted ("004:001" for 5:1), the verse after it its verse 2.
+   A misprinted number is kept as printed, in its place. */
+static long gn_verse(const char *t, int forced)
+{
+        long c, v, len, nc = -1, nv = -1, next;
+        int follows, new_c, same_c;
+        const char *p;
+
+        if ((len = gn_number_at(t, &c, &v)) == 0)
+        {
+                /* (after a chapter's mark, its number alone: "(Kap. 9.) 1
+                   Og han sagde") */
+                for (p = t; isdigit(UCHAR(*p)); p++)
+                        ;
+                if (!forced || p == t || *p != ' ')
+                        return (0);
+                c = -1;
+                v = strtol(t, NULL, 10);
+                while (*p == ' ')
+                        p++;
+                len = (long) (p - t);
+        }
+        if (c < 0 && gn.blank_verses && !gn.blank && !forced)
+                return (0);
+        next = gn.vnum + 1;
+        new_c = c >= 0 ? c == gn.chap + 1 : (gn.pending == gn.chap + 1 || gn.chap == 0);
+        same_c = gn.chap > 0 && (c >= 0 ? c == gn.chap : gn.pending == 0);
+        /* (the verse after it, if it is the next but one in this chapter) */
+        follows = gn.chap > 0 && gn_next_number(&nc, &nv) && nv == next + 1 &&
+                  (nc < 0 || nc == gn.chap);
+        if (new_c && v == 1)
+        {
+                gn_new_chapter(gn.chap + 1, 1);
+                v = 1;
+        }
+        else if (c < 0 && new_c && v == 2 && (gn.paras.n > 0 || gn.in_para))
+        {
+                gn_new_chapter(gn.chap + 1, 2);
+                v = 2;
+        }
+        else if (same_c && v > gn.vnum && v <= gn.vnum + GN_GAP)
+        {
+                gn_place('h');
+                gn_flush_verse();
+                if (v > next && follows)
+                {
+                        gn.label_v = v;
+                        v = next;
+                        gn.misnumbered++;
+                }
+                else if (v > next)
+                        gn.gaps++;
+        }
+        else if (same_c && v == gn.vnum && gn.have && gn.paras.n == 0 && !gn.in_para)
+        {
+                /* (the same number again: more of that verse, as Acts 8:1
+                   is, half after "(Kap.8)", half under its heading) */
+                gn.text = gb_cat3(gn.text, " ", t + len);
+                gn.repeated++;
+                return (len);
+        }
+        else if (c < 0 && gn.chap > 0 && gn.pending == gn.chap + 1 && v == next)
+        {
+                /* (Revelation 12:18 under "Aabenbaringen 13") */
+                gn_place('h');
+                gn_flush_verse();
+        }
+        else if (c >= 0 && c == gn.chap + 1 && gn.chap > 0 && v == next)
+        {
+                gn_place('h');
+                gn_flush_verse();
+                gn.label_c = c;
+                gn.misnumbered++;
+        }
+        else if (follows)
+        {
+                gn_place('h');
+                gn_flush_verse();
+                if (c >= 0)
+                        gn.label_c = c;
+                gn.label_v = v;
+                v = next;
+                gn.misnumbered++;
+        }
+        else if (v == 1 && gn.chap > 0 && gn.vnum >= 2 && gn_next_number(&nc, &nv) && nv == 2 &&
+                 (nc < 0 || nc == gn.chap + 1))
+        {
+                gn_new_chapter(gn.chap + 1, 1);
+                if (c >= 0 && c != gn.chap)
+                {
+                        gn.label_c = c;
+                        gn.misnumbered++;
+                }
+                else
+                        gn.unheaded++;
+                v = 1;
+        }
+        else
+                return (0);
+        gn.vnum = v;
+        gn.have = TRUE;
+        gn.text = gb_s(t + len);
+        return (len);
+}
+
+/* a line (t, trimmed, indented ind) centred: about as far from the text's
+   right edge as from its left (a title, "Andra boken"), and not at the
+   left */
+static int gn_centred(const char *t, long ind)
+{
+        long right = gn.width - ind - gb_chars(t);
+
+        return (ind >= 2 * GN_CENTRED && right >= 0 && labs(ind - right) <= GN_CENTRED);
+}
+
+/* a line of text, not a verse's start: ind, how far it is indented */
+static void gn_text(const char *t, long ind)
+{
+        int centred = gn_centred(t, ind);
+
+        if (gn.intro_mode && !(gn.indented && ind > 0 && !centred && !gn.blank))
+        {
+                gb_push(&gn.intro, gb_s(t));
+                gn.blank = FALSE;
+                return;
+        }
+        /* (a line goes on from the one before it; but a centred line a
+           third of the way in, after one not centred, starts a heading of
+           its own: "Andra boken" under Psalm 41:14, not a poem's line. A
+           paragraph is a heading if all its lines are centred.) */
+        if (!gn.blank && !(centred && ind * 3 >= gn.width && !(gn.in_para && gn.para_head)))
+        {
+                if (gn.in_para)
+                {
+                        gn.para = gb_cat3(gn.para, " ", t);
+                        gn.para_head = gn.para_head && centred;
+                }
+                else if (gn.have && gn.paras.n == 0)
+                        gn.text = gb_cat3(gn.text, " ", t);
+                else
+                {
+                        gn.in_para = TRUE;
+                        gn.para_head = centred;
+                        gn.para = gb_s(t);
+                }
+        }
+        else if (gn.blank && gn.indented && ind > 0 && !centred && gn.have && gn.paras.n == 0 &&
+                 !gn.in_para)
+                gn.text = gb_cat3(gn.text, " ", t);     /* (a new paragraph
+                                                           within a verse) */
+        else
+        {
+                gn_end_para();
+                gn.in_para = TRUE;
+                gn.para_head = centred;
+                gn.para = gb_s(t);
+        }
+        gn.blank = FALSE;
+}
+
+/* a chapter's line or mark: chapter n is next */
+static void gn_chapter(long n)
+{
+        char msg[4600];
+
+        if (n == gn.chap || n == gn.pending)
+                return;         /* (begun already: by "13-1.", or a mark) */
+        if (n != gn.chap + 1)
+        {
+                sprintf(msg, "chapter %ld of %.1000s after chapter %ld", n, gn.bookname[gn.b], gn.chap);
+                gb_fail(msg);
+        }
+        gn_end_para();
+        gn_place('c');
+        gn.pending = n;
+        if (gn.intro_mode)
+        {
+                gb_put_intro(&gn.intro, gn.wrap, gn_put, TRUE);
+                gn.intro_mode = FALSE;
+        }
+}
+
+/* a line (trimmed, t) of the text, its indent ind, its parts in turn */
+static void gn_line(char *t, long ind, int forced)
+{
+        long at, len, n;
+        char *before;
+
+        for (;;)
+        {
+                if ((at = gn_mark(t, &len, &n)) < 0)
+                        break;
+                before = gb_trim(gb_n(t, (size_t) at));
+                if (before[0] != '\0')
+                        gn_line(before, ind, forced);
+                gn_chapter(n);
+                t = gb_trim(t + at + len);
+                if (t[0] == '\0')
+                {
+                        gn.after_mark = TRUE;   /* (its verse on the next line:
+                                                   "(Kap.8)", then "1 Men
+                                                   Saulus") */
+                        return;
+                }
+                forced = TRUE;
+                ind = 0;
+        }
+        if (gn_verse(t, forced) == 0)
+                gn_text(t, ind);
+        gn.blank = FALSE;
+}
+
+static void gn_split(const char *folder)
+{
+        long i, k, n, book1 = 0, lines, ind, starts = 0, after_blank = 0, cont = 0, cont_ind = 0;
+        long c, v;
+        int blank, prev_start;
+        char msg[4600], *raw, *t;
+        const char *p;
+
+        memset(&gn, 0, sizeof(gn));
+        gn.folder = gb_s(folder);
+        gn.text = gn.lead = gn.next_lead = gn.notes_s = gn.v0 = gn.para = gb_s("");
+        for (k = 0; k < gb_ndetail; k++)
+        {
+                if (strcmp(gb_detail[k].kind, "book") == 0 && gn.nb < 199)
+                {
+                        gn.nb++;
+                        gn.bookname[gn.nb] = gb_detail[k].a;
+                        gn.heading[gn.nb] = gb_detail[k].b;
+                        gn.chapter_t[gn.nb] = gb_detail[k].c;
+                }
+                else if (strcmp(gb_detail[k].kind, "layout") == 0)
+                {
+                        if (strcmp(gb_detail[k].a, "verse") == 0 && gn.nstyle < GN_STYLES)
+                                gn.style[gn.nstyle++] = gb_detail[k].b;
+                        else if (strcmp(gb_detail[k].a, "chapter") == 0 && gn.nchap_t < GN_TEMPLATES)
+                                gn.chap_t[gn.nchap_t++] = gb_detail[k].b;
+                        else if (strcmp(gb_detail[k].a, "mark") == 0 && gn.nmark_t < GN_TEMPLATES)
+                                gn.mark_t[gn.nmark_t++] = gb_detail[k].b;
+                }
+        }
+        lines = gb_body.n;
+        if (lines == 0)
+                gb_fail("no text between Gutenberg's START and END lines");
+        if (gn.nb == 0 || gn.nstyle == 0)
+                gb_fail("its books, or how its verses are numbered, aren't known");
+        {
+                GbList text = { NULL, 0, 0 };
+
+                for (i = 1; i <= lines; i++)
+                        gb_push(&text, gb_trim(gb_at(&gb_body, i)));
+                gn.wrap = gb_wrap_width(&text);
+                gb_list_free(&text);
+                gn.width = gb_wrap_width(&gb_body);     /* (with their indents) */
+        }
+        /* What the text shows of itself: whether a blank line comes before
+           every verse, and whether a verse's lines go on indented */
+        blank = TRUE;
+        prev_start = FALSE;
+        for (i = 1; i <= lines; i++)
+        {
+                raw = gb_at(&gb_body, i);
+                t = gb_trim(raw);
+                if (t[0] == '\0')
+                {
+                        blank = TRUE;
+                        prev_start = FALSE;
+                        continue;
+                }
+                if (gn_number_at(t, &c, &v) > 0)
+                {
+                        starts++;
+                        if (blank)
+                                after_blank++;
+                        prev_start = TRUE;
+                }
+                else
+                {
+                        if (prev_start)
+                        {
+                                cont++;
+                                if (raw[0] == ' ' || raw[0] == '\t')
+                                        cont_ind++;
+                        }
+                        prev_start = FALSE;
+                }
+                blank = FALSE;
+        }
+        gn.blank_verses = starts > 0 && after_blank * 10 >= starts * 9;
+        gn.indented = cont > 0 && cont_ind * 10 >= cont * 9;
+        /* Book 1: its heading, with a chapter's line or a verse next (the
+           contents name it too, with another book's name next) */
+        for (i = 1; i <= lines && !book1; i++)
+                if (gn_is_heading(gb_trim(gb_at(&gb_body, i)), 1))
+                {
+                        for (k = i + 1; k <= lines && gb_trim(gb_at(&gb_body, k))[0] == '\0'; k++)
+                                ;
+                        if (gn_is_heading(gb_trim(gb_at(&gb_body, i)), 1) &&
+                            gn_chapter_line(gb_trim(gb_at(&gb_body, i)), 1) >= 0)
+                                book1 = i;
+                        else if (k <= lines && (gn_chapter_line(gb_trim(gb_at(&gb_body, k)), 1) >= 0 ||
+                                                gn_number_at(gb_trim(gb_at(&gb_body, k)), &c, &v) > 0))
+                                book1 = i;
+                }
+        if (!book1)
+        {
+                sprintf(msg, "no heading \"%.4000s\" before its first chapter", gn.heading[1]);
+                gb_fail(msg);
+        }
+        gn_start_book(1);
+        for (i = 1; i < book1; i++)
+                gb_push(&gn.intro, gb_trim(gb_at(&gb_body, i)));
+        gn.blank = TRUE;
+        for (i = book1; i <= lines; i++)
+        {
+                if ((i & 255) == 0)
+                        let_page_draw(FALSE);
+                raw = gb_at(&gb_body, i);
+                gn.line = i;
+                for (p = raw, ind = 0; *p == ' ' || *p == '\t'; p++)
+                        ind += *p == '\t' ? 8 - ind % 8 : 1;
+                t = gb_trim(raw);
+                if (t[0] == '\0')
+                {
+                        if (gn.intro_mode)
+                                gb_push(&gn.intro, gb_s(""));
+                        gn_end_para();
+                        gn.blank = TRUE;
+                        continue;
+                }
+                for (p = t; *p != '\0' && !isalnum(UCHAR(*p)) && UCHAR(*p) < 128; p++)
+                        ;
+                if (*p == '\0')
+                {
+                        gn.dropped++;   /* ("----": the page's layout) */
+                        gn_end_para();
+                        gn.blank = TRUE;
+                        continue;
+                }
+                /* the next book: its heading, once this one has verses */
+                if (i == book1 || (gn.b < gn.nb && gn.counted[gn.b] > 0 && gn_is_heading(t, gn.b + 1)))
+                {
+                        if (i != book1)
+                                gn_start_book(gn.b + 1);
+                        if ((n = gn_chapter_line(t, gn.b)) >= 0)
+                        {
+                                gn_chapter(n);
+                                gn.blank = TRUE;
+                                continue;
+                        }
+                        gb_push(&gn.intro, t);
+                        gn.blank = FALSE;
+                        continue;
+                }
+                if ((n = gn_chapter_line(t, gn.b)) >= 0)
+                {
+                        gn_chapter(n);
+                        gn.blank = TRUE;        /* (a verse may follow it) */
+                        continue;
+                }
+                k = gn.after_mark;
+                gn.after_mark = FALSE;
+                gn_line(t, ind, (int) k);
+        }
+        gn_place('n');
+        gn_flush_verse();
+        if (gn.intro_mode)
+                gb_put_intro(&gn.intro, gn.wrap, gn_put, TRUE);
+        if (gn.b != gn.nb)
+        {
+                sprintf(msg, "found %ld of its %ld books (the next: \"%.4000s\")",
+                        gn.b, gn.nb, gn.heading[gn.b + 1]);
+                gb_fail(msg);
+        }
+        for (k = 1; k <= gn.nb; k++)
+                if (!gn.counted[k])
+                {
+                        sprintf(msg, "%.4000s has no verses", gn.bookname[k]);
+                        gb_fail(msg);
+                }
+        fflush(stdout);
+        fprintf(stderr, "notes %ld, paragraphs joined %ld, headings %ld, verses left out %ld, "
+                "verse 1 unnumbered %ld, misnumbered %ld, repeated %ld, chapters unheaded %ld, "
+                "layout lines %ld\n", gn.notes, gn.joined, gn.headings, gn.gaps, gn.unnumbered,
+                gn.misnumbered, gn.repeated, gn.unheaded, gn.dropped);
+        gb_ok_books = gn.nb;
+        gb_ok_verses = gn.verses;
+}
+
+static void gb_split_numbered(const char *folder)
+{
+        if (setjmp(gb_stop) == 0)
+                gn_split(folder);
+        gb_list_free(&gn.intro);
+        gb_list_free(&gn.paras);
+}
+
+/* ------------------------------------------------------------------------
 ** The "sidebyside" format (split_sidebyside in add-gutenberg.sh): several
 ** translations in one text, each verse a number "002.255" and then a
 ** paragraph per translation, each starting with its key ("Y: "); each
@@ -2389,7 +3346,7 @@ static char *gb_trans_title(const char *n)
    in its place there. What is said, into gb_renamed. */
 static void gb_rename_old_names(void)
 {
-        const char *p = gb_known, *e;
+        const char *p = gb_known_now(), *e;
         char *line, newn[256], old[256], from[1300], to[1300], path[1100], word[256];
         static char tline[LINE];
 
@@ -2669,6 +3626,8 @@ static int gb_add(void)
                 gb_split_paragraphs(folder);
         else if (strcmp(gb_format, "verses") == 0)
                 gb_split_verses(folder);
+        else if (strcmp(gb_format, "numbered") == 0)
+                gb_split_numbered(folder);
         else if (strcmp(gb_format, "sidebyside") == 0)
                 gb_split_sidebyside(here);
         else
@@ -2918,7 +3877,7 @@ static int is_dir(const char *path)
 /* add_number NUMBER: from the ebook number to the text added */
 static int gb_add_number(const char *arg)
 {
-        char *f[5], path[1200], text_title[4100];
+        char *f[7], path[1200], text_title[4100];
         int i, page_read = FALSE;
         const char *page_why = "couldn't download its page";
         char n[128];
@@ -3037,7 +3996,7 @@ static int gb_all_ours(void)
 /* each text of KNOWN, in turn: its fields */
 static int gb_known_text(int i, char **f)
 {
-        const char *p = gb_known, *e;
+        const char *p = gb_known_now(), *e;
         char *line;
         int k, n;
 
@@ -3052,7 +4011,7 @@ static int gb_known_text(int i, char **f)
                 if (i-- > 0)
                         continue;
                 f[0] = line;
-                for (k = 1; k < 5; k++)
+                for (k = 1; k < 7; k++)
                 {
                         char *tab = strchr(f[k - 1], '\t');
 
@@ -3064,8 +4023,8 @@ static int gb_known_text(int i, char **f)
                                 f[k] = tab + 1;
                         }
                 }
-                if (strchr(f[4], '\t') != NULL)
-                        *strchr(f[4], '\t') = '\0';
+                if (strchr(f[6], '\t') != NULL)
+                        *strchr(f[6], '\t') = '\0';
                 return (TRUE);
         }
         return (FALSE);
@@ -3073,7 +4032,7 @@ static int gb_known_text(int i, char **f)
 
 static void gb_catalog(void)
 {
-        char *f[5], *langs[64];
+        char *f[7], *langs[64], *english[64], *own[64];
         int counts[64], nlangs = 0, i, j;
 
         for (i = 0; gb_known_text(i, f); i++)
@@ -3082,16 +4041,18 @@ static void gb_catalog(void)
                         ;
                 if (j == nlangs && nlangs < 64)
                 {
+                        /* (its names in English and its own, from the list:
+                           English, if none) */
                         langs[nlangs] = gb_s(f[4]);
+                        english[nlangs] = gb_s(f[5][0] != '\0' ? f[5] : "English");
+                        own[nlangs] = gb_s(f[6][0] != '\0' ? f[6] : english[nlangs]);
                         counts[nlangs++] = 0;
                 }
                 if (j < 64)
                         counts[j]++;
         }
         for (j = 0; j < nlangs; j++)
-                printf("language\t%s\t%s\t%s\t%d\n", langs[j],
-                       strcmp(langs[j], "en") == 0 ? "English" : langs[j],
-                       strcmp(langs[j], "en") == 0 ? "English" : langs[j], counts[j]);
+                printf("language\t%s\t%s\t%s\t%d\n", langs[j], english[j], own[j], counts[j]);
         for (i = 0; gb_known_text(i, f); i++)
         {
                 sprintf(gb_names, "%.500s", f[1]);
@@ -3141,12 +4102,98 @@ static void gb_check_number(char **f)
                 printf("not added\n");
 }
 
+/* --known FILE: its lines, before the built-in list */
+static int gb_read_known(const char *path)
+{
+        FILE *f;
+        Str all = { NULL, 0, 0 };
+        char buf[4096];
+        size_t n;
+
+        if ((f = fopen(path, "r")) == NULL)
+        {
+                fprintf(stderr, "bible --import gutenberg: can't read %s\n", path);
+                return (-1);
+        }
+        while ((n = fread(buf, 1, sizeof(buf), f)) > 0)
+                str_add(&all, buf, n);
+        fclose(f);
+        str_add(&all, "", 0);
+        if (all.len > 0 && all.s[all.len - 1] != '\n')
+                str_adds(&all, "\n");
+        str_adds(&all, gb_builtin);
+        free(gb_known_extra);
+        gb_known_extra = all.s;
+        return (0);
+}
+
 static void gb_usage(FILE *f)
 {
         fprintf(f, "usage: bible --import gutenberg [--agree] [--file PATH] [--page PATH] NUMBER | --remove NAME | --list\n");
         fprintf(f, "Adds a text from Project Gutenberg to EBaC by its ebook number, or removes one.\n");
         fprintf(f, "For programs: --catalog, --license NUMBER, --check NUMBER, --at-end (into trans\n");
-        fprintf(f, "last), --agreed-how TEXT (with --agree: how it was agreed to).\n");
+        fprintf(f, "last), --agreed-how TEXT (with --agree: how it was agreed to), --known FILE (texts\n");
+        fprintf(f, "described as in gutenberg.c's list, tried before it: a layout tried, or tested).\n");
+}
+
+/* the texts EBaC knows, from the list: its number, its title, and its
+   short names, in lines of 49 columns at most (a phone's screen), a line
+   going on under the title */
+static void gb_list_known(void)
+{
+        char *f[7], word[256];
+        const char *p;
+        size_t n, col;
+        int i, j, k, order[256], count;
+
+        /* (by their numbers) */
+        for (count = 0; count < 256 && gb_known_text(count, f); count++)
+                order[count] = count;
+        for (i = 1; i < count; i++)
+                for (j = i; j > 0; j--)
+                {
+                        gb_known_text(order[j - 1], f);
+                        k = atoi(f[0]);
+                        gb_known_text(order[j], f);
+                        if (atoi(f[0]) >= k)
+                                break;
+                        k = order[j];
+                        order[j] = order[j - 1];
+                        order[j - 1] = k;
+                }
+        for (i = 0; i < count && gb_known_text(order[i], f); i++)
+        {
+                char *names = gb_cat3(gb_cat3(f[3], " (", f[1]), ")", "");
+
+                for (n = 0; names[n] != '\0'; n++)     /* "A B" as "A, B" */
+                        if (names[n] == ' ' && n > strlen(f[3]) + 1)
+                                names = gb_cat3(gb_n(names, n), ",", names + n), n++;
+                printf("  %-5s", f[0]);
+                col = 7;
+                for (p = names; *p != '\0'; )
+                {
+                        while (*p == ' ')
+                                p++;
+                        n = strcspn(p, " ");
+                        if (*p == '\0')
+                                break;
+                        sprintf(word, "%.*s", (int) (n < 255 ? n : 255), p);
+                        if (col + 1 + gb_chars(word) > 49 && col > 8)
+                        {
+                                printf("\n        ");
+                                col = 8;
+                        }
+                        else
+                        {
+                                printf(" ");
+                                col++;
+                        }
+                        printf("%s", word);
+                        col += (size_t) gb_chars(word);
+                        p += n;
+                }
+                printf("\n");
+        }
 }
 
 /* ------------------------------------------------------------------------
@@ -3172,11 +4219,7 @@ static int gb_ask(char *number_arg)
         printf("Find it on gutenberg.org, check it is the one,\n");
         printf("and type its ebook number here: the EBook-No.\n");
         printf("on its page. EBaC knows, for now:\n");
-        printf("  17    the Book of Mormon (BOM-PG)\n");
-        printf("  1581  the Douay-Rheims Bible (DRC-PG)\n");
-        printf("  8294  the World English Bible (WEB-PG)\n");
-        printf("  16955 the Qur'an in three translations:\n");
-        printf("        YUSUFALI-PG, PICKTHALL-PG, SHAKIR-PG\n");
+        gb_list_known();
         gb_ours();
         if (gb_ours_names.n > 0)
         {
@@ -3328,7 +4371,7 @@ static int gb_in_ebac(char *start_with)
 static int gb_main(int argc, char **argv)
 {
         const char *mode = "", *mode_number = "", *remove_name = "";
-        char number_arg[256], *f[5];
+        char number_arg[256], *f[7];
         int i, list_only = FALSE, status = 0;
 
         number_arg[0] = '\0';
@@ -3366,6 +4409,12 @@ static int gb_main(int argc, char **argv)
                 {
                         GB_NEEDS(1);
                         gb_from_page = argv[++i];
+                }
+                else if (strcmp(a, "--known") == 0)
+                {
+                        GB_NEEDS(1);
+                        if (gb_read_known(argv[++i]) != 0)
+                                return (2);
                 }
                 else if (strcmp(a, "--remove") == 0)
                 {

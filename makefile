@@ -158,13 +158,14 @@ verses: verses.c
 # Then that a book's whole name chooses it, though other names begin so
 # (tests/booknames.py), in both builds and ebac-api; and that a translation
 # added or removed by another EBaC, or by voice, while one runs, neither
-# leaves C's list out of date nor stops it (tests/otherebac.py).
-# Needs Python 3. For memory checking as well, run:
+# leaves C's list out of date nor stops it (tests/otherebac.py); and that
+# the Gutenberg importer's "numbered" format lays out two made-up texts as
+# expected (tests/numbered.py). Needs Python 3. For memory checking as well, run:
 #   make test TESTSAN="-fsanitize=address,undefined"
 TESTCFLAGS= -O1 -g -Wall -Wextra -DUNIXV $(TESTSAN)
 TESTSRC= bible.c file.c userint.c process.c curses.c utf8.c $(IMPORTSRC)
 # The test also checks that every folder is mentioned in 'trans'.
-test: $(TESTSRC) gutenberg.c acrostic.c speakers.c bible.h both.h screen.h utf8.h tests/acrostic.py tests/sidebyside.py tests/booknames.py tests/otherebac.py indexes ebac-api
+test: $(TESTSRC) gutenberg.c acrostic.c speakers.c bible.h both.h screen.h utf8.h tests/acrostic.py tests/sidebyside.py tests/booknames.py tests/otherebac.py tests/numbered.py indexes ebac-api
 	sh translations.sh check --strict
 	rm -rf tests/build
 	mkdir -p tests/build/noramdisk tests/build/ramdisk
@@ -177,6 +178,8 @@ test: $(TESTSRC) gutenberg.c acrostic.c speakers.c bible.h both.h screen.h utf8.
 	python3 tests/booknames.py tests/build/noramdisk/bible tests/build/ramdisk/bible ebac-api index
 	python3 tests/otherebac.py tests/build/noramdisk/bible tests/build/ramdisk/bible
 	python3 tests/acrostic.py tests/build/xterm/bible
+	python3 tests/numbered.py tests/build/noramdisk/bible
+	python3 tests/numbered.py tests/build/ramdisk/bible
 
 # The passage screen's keys (n p . , f b) from every screen of a made-up
 # translation with verses taller than the screen, at a phone's size and at

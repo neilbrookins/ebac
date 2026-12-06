@@ -1677,6 +1677,103 @@ Checked: every word of each translation, in order (Yusuf Ali 169,952,
 Pickthall 157,687, Shakir 163,028); each has 6,236 verses, and 114
 headings.
 
+Texts with numbered verses (December 6, 2026; the designer's direction:
+the importer should grow, a step at a time, toward taking almost any
+ebook number and working out its layout itself, instead of refusing every
+text it hasn't been taught; the first step, texts whose verses are
+numbered at the start of their lines). Each format above is a program
+of its own, written for one text. The "numbered" format is one program
+for many, each text described in the list by data, not code:
+
+  - "layout verse STYLE": how its verses' numbers are written, at the
+    start of a line: "c:v" (1:1, 001:001, 1:1.), "c-v." (13-1.: a
+    chapter's verse 1 printed before its heading), "v." (1.), "v" (1).
+  - "layout chapter TEXT": a line that starts a chapter, "#" its number,
+    "%" the book's heading ("Dat #. Kapitel.", "% #" for "Matt. 5"); a
+    book's own after its heading in its "book" line.
+  - "layout mark TEXT": the same within a line ("(Kap. #.)").
+  - "book NAME HEADING": as for the other formats; the heading is a line
+    that is it, or it and a chapter's number ("Filemon 1"). Book 1's is
+    the one with a chapter's line or a verse after it (the contents name
+    it too).
+
+Worked out from the text, not described: whether a verse's lines go on
+indented under its number (nine in ten of them), else each verse is a
+paragraph of its own; whether a blank line comes before each verse (nine
+in ten), so that a verse's line starting "1. Cor." isn't taken for verse
+1; how wide its lines are, so that a centred line can be told.
+
+What is kept, and where, as the other formats do it: what comes before a
+book's first chapter is its chapter 0, a row a line; a paragraph after a
+chapter's heading and before its verse 1 is its verse 0 (a centred line
+too: the Swedish Psalms' "Andra boken" before Psalm 42); a paragraph
+between two verses is part of the verse before it (the Low German's
+Psalm 11:1, after its title and a blank line); a centred one is a
+heading of the verse after it ("===", see "Notes"); what follows a
+book's last verse is a note on it (a footnote; an epistle's
+subscription, "Schreven vun Rom..."), but a centred paragraph last
+there is the next book's title page, its chapter 0 (the Low German
+Psalter's). A line with no letters or digits ("----") is the page's
+layout, and isn't kept, as the Qur'an's lines of dashes aren't.
+
+Numbers kept as printed. EBaC numbers a chapter's verses by place, and
+shows the numbers the text has (see verse 0, above), so the two must
+agree for a reference typed or spoken to find its verse. So:
+
+  - A verse a translation leaves out, printed as its number alone
+    ("017:021" in the Swedish, Matthew 17:21), is kept, empty: the verses
+    after it stay at their places. A number simply missing (the text has
+    no "017:021") is a gap, counted.
+  - A misprinted number, between the right neighbours, is taken as the
+    verse between them, and kept as printed ("26." for Acts 23:20 in
+    the Danish, before "21."; "004:001" for the Song of Songs' 5:1 in
+    the Swedish, before "005:002"), as the Qur'an's are. A verse printed
+    with the next chapter's number, going on from the verse before it,
+    stays in its chapter (the Swedish's Isaiah 52:13-15, "053:013").
+  - The same number again is more of that verse, as in the Douay-Rheims
+    (Acts 8:1 in the Danish, half after "(Kap.8)", half under its
+    heading).
+  - A chapter's verse 1 with no number (the chapter's printed in its
+    place) is the paragraph before its verse 2; a chapter whose heading
+    was left out starts at a "1." that a "2." follows (Philippians 4 in
+    the Danish); a chapter's heading a verse early (Revelation 12:18,
+    under "Aabenbaringen 13") starts its chapter at its verse 1.
+  - Anything else not in order isn't a verse's start, but text.
+
+What it found is said as it is added ("notes 1, paragraphs joined 2,
+headings 0, verses left out 2, ..."), so a new text can be checked, as
+these three were, chapter by chapter against the AV's numbering: every
+difference was the translation's own (the Swedish and Danish leave out
+Matthew 17:21 and others; the Swedish numbers the psalms' titles as
+verse 1, as the Hebrew does; the Low German joins Mark 14:71-72, as
+Luther does) or a misprint kept as printed.
+
+The texts: 2100 (SVB-PG, the Bible in Swedish), 2143 (DNT-PG, the New
+Testament in Danish), 64440 (PLATTNT-PG, the New Testament and Psalms in
+Low German). Not added, and why:
+
+  - 8300, the Douay-Rheims: the same text as 1581 (DRC-PG), its lines
+    wrapped again.
+  - 2144, the Danish Old Testament of 1931: "a COPYRIGHTED Project
+    Gutenberg eBook" (the Danish Bible Society's); the designer's to
+    decide.
+  - 124, the Apocrypha (King James): two of its books start at a
+    chapter after 1 (the Greek Additions to Esther at 10:4, the Epistle
+    of Jeremiah at 6:1), which EBaC, numbering chapters by place, would
+    show as chapter 1; the designer's to decide (EBaC keeping the
+    numbers a text gives its chapters, or not).
+  - The Weymouth New Testament: an ebook a book (8828 and on); a text
+    of several ebooks is the next step.
+
+Data, so: the list on P's screen (EBaC knows, for now: ...) is made from
+the list, ordered by number, in lines of 49 columns; and the catalog's
+languages have their names from it (a text's line may give its
+language's English and own names after its code: "sv Swedish
+svenska"). --known FILE adds lines to the list, before it, for one run:
+a text's layout can be tried, and tested, without building EBaC again.
+tests/numbered.py (in make test) adds two made-up texts so, one in each
+of the ways above, and checks every line written.
+
 The address, from the number. The number is looked up first in the
 list built in (a number not there is refused, with no request made).
 The address of its plain text in UTF-8 is then made from it, in
