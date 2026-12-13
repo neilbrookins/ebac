@@ -570,11 +570,13 @@ for (const [name, view] of [
                 await check(page, "A: where from? (P too)", "P)roject Gutenberg");
                 await keys(page, "p");
                 await check(page, "P: its ebook number", "Ebook number (Enter alone: back):");
-                // the text's download held back 3 seconds: meanwhile the
-                // spinner turns where the cursor is (\ | / -), then is gone
+                // what it downloads first held back 4 seconds: meanwhile the
+                // spinner turns where the cursor is (\ | / -), then is gone.
+                // (Its page, while www.gutenberg.org is up; its text, read
+                // for its license, while it is down: either.)
                 await page.setRequestInterception(true);
                 const hold = (r) => {
-                    if (r.method() === "GET" && /pg17\.txt|17\.txt\.utf-8/.test(r.url()))
+                    if (r.method() === "GET" && /ebooks\/17(\b|$)|pg17\.txt|17\.txt\.utf-8/.test(r.url()))
                         setTimeout(() => r.continue(), 4000);
                     else
                         r.continue();
@@ -582,11 +584,8 @@ for (const [name, view] of [
                 page.on("request", hold);
                 await keys(page, "17\r");
                 const turns = new Set();
-                // (until it has turned a few times, or 30 seconds: its page
-                // and version are asked for first, which may take a while;
-                // 12 seconds, till December 6, 2026, when Gutenberg's
-                // answers began to take longer)
-                for (let i = 0; i < 300 && turns.size < 3; i++) {
+                // (until it has turned a few times, or 12 seconds)
+                for (let i = 0; i < 120 && turns.size < 3; i++) {
                     const [line, x] = await page.evaluate(() => {
                         const b = window.term.buffer.active;
                         return [b.getLine(b.baseY + b.cursorY).translateToString(true), b.cursorX];
