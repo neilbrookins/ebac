@@ -1,0 +1,34 @@
+name: Tag the release
+# Each release of EBaC tagged with its number ("v2.4.0", from EBAC_RELEASE
+# in userint.c), on the commit that set it: so that each can be had from
+# GitHub as it was, and none is missed (see "EBaC's release number" in
+# readme.architecture).
+on:
+  push:
+    branches: [main]
+    paths: [userint.c]
+permissions:
+  contents: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag the commit that set EBAC_RELEASE, if its tag isn't there
+        run: |
+          release=$(sed -n 's/^#define EBAC_RELEASE "\(.*\)"$/\1/p' userint.c)
+          if ! echo "$release" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "EBAC_RELEASE isn't a release number: '$release'"; exit 1
+          fi
+          tag="v$release"
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "$tag is there already"; exit 0
+          fi
+          commit=$(git log -1 --format=%H -G'^#define EBAC_RELEASE ' -- userint.c)
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git tag -a "$tag" -m "EBaC $release" "$commit"
+          git push origin "$tag"
+          echo "Tagged $tag on $commit"

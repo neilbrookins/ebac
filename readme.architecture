@@ -2937,5 +2937,8 @@ pinned to that commit:
     concordance to be made again.
 
 The commit is tagged with it ("v2.4.0"), so each release can be had from
-GitHub as it was. A release that changes only the app (its system
+GitHub as it was: by GitHub itself (.github/workflows/tag-release.yml,
+the designer's choice: automatic, so none is missed), when userint.c
+changes on main and its EBAC_RELEASE has no tag yet, on the commit that
+set it. A release that changes only the app (its system
 software, its options) leaves EBAC_RELEASE as it is.

@@ -20,7 +20,8 @@
 ** package such as the Home Assistant app can name itself in EBAC_PACKAGE.
 ** EBAC_RELEASE goes up with each release of the app or the web page that
 ** changes the program (the middle number for what it does new, the last
-** for fixes alone), and that commit is tagged ("v2.4.0"): see "EBaC's
+** for fixes alone), and that commit is tagged ("v2.4.0", by
+** .github/workflows/tag-release.yml): see "EBaC's
 ** release number" in readme.architecture.
 */
 #define EBAC_RELEASE "2.4.0"
