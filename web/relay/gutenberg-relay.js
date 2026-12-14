@@ -15,6 +15,13 @@
  *   /www.gutenberg.org/ebooks/N.txt.utf-8   its plain text
  *   /gutenberg.pglaf.org/cache/epub/N/pgN.txt   the same text, from
  *                                           Gutenberg's mirror
+ * And, since December 13, 2026, what the importer of texts from the Wayback
+ * Machine downloads (wayback.c), from the Internet Archive, whose answers
+ * don't let a page read them either: only the pages of the sites in
+ * WAYBACK_SITES, and the archive's list of a page's copies:
+ *   /web.archive.org/web/STAMPid_/SITE?title=NAME   a copy of a page
+ *   /web.archive.org/cdx/search/cdx?url=SITE%3Ftitle%3DNAME&fl=...
+ *                                           the copies of a page
  * GET and HEAD only (HEAD: its version, without the file). Anything else
  * is refused, so that it is no open proxy.
  */
@@ -29,6 +36,25 @@ const ALLOWED = [
         /^\/www\.gutenberg\.org\/ebooks\/\d+\.txt\.utf-8$/,
         /^\/gutenberg\.pglaf\.org\/cache\/epub\/(\d+)\/pg\1\.txt$/,
 ];
+// The sites whose pages may be had from the Wayback Machine (wayback.c's
+// "site" lines, but their "?title=")
+const WAYBACK_SITES = ["http://www.lolcatbible.com/index.php"];
+const NAME = /^[A-Za-z0-9_]+$/;
+// A copy of a page, or the list of its copies: path and query (search)
+function wayback(path, search) {
+        const params = new URLSearchParams(search);
+        const copy = path.match(/^\/web\.archive\.org\/web\/\d{4,14}id_\/(.+)$/);
+        if (copy)
+                return WAYBACK_SITES.includes(copy[1]) && [...params.keys()].join() === "title" &&
+                       NAME.test(params.get("title"));
+        if (path === "/web.archive.org/cdx/search/cdx") {
+                const url = params.get("url") || "";
+                const q = url.indexOf("?title=");
+                return q > 0 && WAYBACK_SITES.includes(url.slice(0, q)) && NAME.test(url.slice(q + 7)) &&
+                       [...params.keys()].join() === "url,fl,filter,collapse";
+        }
+        return false;
+}
 
 export default {
         async fetch(request) {
@@ -47,13 +73,14 @@ export default {
                         });
                 if (request.method !== "GET" && request.method !== "HEAD")
                         return new Response("GET or HEAD only\n", { status: 405, headers: cors });
-                const path = new URL(request.url).pathname;
-                if (!ALLOWED.some((re) => re.test(path)))
-                        return new Response("Not one of Project Gutenberg's ebooks, as EBaC asks for them\n",
+                const { pathname: path, search } = new URL(request.url);
+                const archived = wayback(path, search);
+                if (!archived && (search !== "" || !ALLOWED.some((re) => re.test(path))))
+                        return new Response("Not one of Project Gutenberg's ebooks, nor a page the Wayback Machine keeps, as EBaC asks for them\n",
                                             { status: 404, headers: cors });
                 let answer;
                 try {
-                        answer = await fetch("https:/" + path, {
+                        answer = await fetch("https:/" + path + (archived ? search : ""), {
                                 method: request.method,
                                 redirect: "follow",
                                 headers: { "User-Agent": "EBaC web page relay (https://github.com/neilbrookins/ebac)" },

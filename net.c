@@ -314,6 +314,19 @@ int net_head(const char *url, char *etag, char *length, char *modified, int size
         return (js_head(url, etag, length, modified, size) > 0 ? 0 : -1);
 }
 
+void net_pause(int ms)
+{
+        int waited = 0;
+
+        while (waited < ms)
+        {
+                emscripten_sleep(SPIN_EVERY);
+                waited += SPIN_EVERY;
+                download_waits(waited, TRUE);
+        }
+        download_done();
+}
+
 #else
 #ifdef UNIXV
 /* ------------------------------------------------------------------- UNIX */
@@ -628,6 +641,22 @@ int net_head(const char *url, char *etag, char *length, char *modified, int size
 #endif /* UNIXV */
 
 #ifdef UNIXV
+void net_pause(int ms)
+{
+        int waited = 0;
+        struct timeval t;
+
+        while (waited < ms)
+        {
+                t.tv_sec = 0;
+                t.tv_usec = SPIN_EVERY * 1000L;
+                (void) select(0, NULL, NULL, NULL, &t);
+                waited += SPIN_EVERY;
+                download_waits(waited, TRUE);
+        }
+        download_done();
+}
+
 static double now_ms(void)
 {
         struct timeval t;
@@ -646,6 +675,11 @@ static int terminal(void)
 }
 #else
 /* (no downloads, and no spinner, elsewhere) */
+void net_pause(int ms)
+{
+        (void) ms;
+}
+
 static double now_ms(void)
 {
         return (0.0);
