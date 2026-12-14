@@ -107,7 +107,7 @@ bible: $(RFILES)
 # (Project Gutenberg's texts): see readme.architecture.
 IMPORTSRC= import.c net.c indexlib.c
 indexlib.o: indexlib.c index.c index.h both.h utf8.h
-import.o: import.c gutenberg.c acrostic.c speakers.c import.h net.h index.h both.h
+import.o: import.c gutenberg.c wayback.c acrostic.c speakers.c import.h net.h index.h both.h
 net.o: net.c net.h both.h
 
 # this program needs over 7.5 meg RAM to run.
@@ -125,7 +125,7 @@ ebac-api: $(APISRC) bible.h both.h screen.h utf8.h refparse.h version.stamp
 # app, as in a web browser (web/README.md); a terminal of any other kind,
 # or of a kind not known in advance, needs bible, with ncurses.
 XTERMSRC= bible.c file.c userint.c process.c curses.c utf8.c $(IMPORTSRC)
-bible-xterm: $(XTERMSRC) gutenberg.c acrostic.c speakers.c bible.h both.h screen.h utf8.h version.stamp
+bible-xterm: $(XTERMSRC) gutenberg.c wayback.c acrostic.c speakers.c bible.h both.h screen.h utf8.h version.stamp
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXTERM_BUILTIN $(VERSION_FLAGS) $(LDFLAGS) -o bible-xterm $(XTERMSRC)
 
 index: index.c utf8.c utf8.h both.h
@@ -160,12 +160,14 @@ verses: verses.c
 # added or removed by another EBaC, or by voice, while one runs, neither
 # leaves C's list out of date nor stops it (tests/otherebac.py); and that
 # the Gutenberg importer's "numbered" format lays out two made-up texts as
-# expected (tests/numbered.py). Needs Python 3. For memory checking as well, run:
+# expected (tests/numbered.py); and that the importer of texts from the
+# Wayback Machine adds made-up wiki pages a part at a time, as expected
+# (tests/wayback.py). Needs Python 3. For memory checking as well, run:
 #   make test TESTSAN="-fsanitize=address,undefined"
 TESTCFLAGS= -O1 -g -Wall -Wextra -DUNIXV $(TESTSAN)
 TESTSRC= bible.c file.c userint.c process.c curses.c utf8.c $(IMPORTSRC)
 # The test also checks that every folder is mentioned in 'trans'.
-test: $(TESTSRC) gutenberg.c acrostic.c speakers.c bible.h both.h screen.h utf8.h tests/acrostic.py tests/sidebyside.py tests/booknames.py tests/otherebac.py tests/numbered.py indexes ebac-api
+test: $(TESTSRC) gutenberg.c wayback.c acrostic.c speakers.c bible.h both.h screen.h utf8.h tests/acrostic.py tests/sidebyside.py tests/booknames.py tests/otherebac.py tests/numbered.py tests/wayback.py indexes ebac-api
 	sh translations.sh check --strict
 	rm -rf tests/build
 	mkdir -p tests/build/noramdisk tests/build/ramdisk
@@ -180,6 +182,8 @@ test: $(TESTSRC) gutenberg.c acrostic.c speakers.c bible.h both.h screen.h utf8.
 	python3 tests/acrostic.py tests/build/xterm/bible
 	python3 tests/numbered.py tests/build/noramdisk/bible
 	python3 tests/numbered.py tests/build/ramdisk/bible
+	python3 tests/wayback.py tests/build/noramdisk/bible
+	python3 tests/wayback.py tests/build/ramdisk/bible
 
 # The passage screen's keys (n p . , f b) from every screen of a made-up
 # translation with verses taller than the screen, at a phone's size and at

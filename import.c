@@ -3152,6 +3152,10 @@ static int start_run(const Source *which)
    parts above) */
 #include "gutenberg.c"
 
+/* The Wayback Machine's texts, a part at a time (wayback.c, sharing
+   gutenberg.c's helpers) */
+#include "wayback.c"
+
 /*
 ** Purpose: A on EBaC's main menu, for one source ("thiagobodruk"): the
 **          languages, then a language's translations, each chosen added
@@ -3174,6 +3178,14 @@ int import_in_ebac(const char *which, const char *root, char *start_with)
         {
                 sprintf(here, "%.1000s", root);
                 k = gb_in_ebac(start_with);
+                if (chdir(back) != 0)
+                        return (0);
+                return (k);
+        }
+        if (strcmp(which, "wayback") == 0 && getcwd(back, sizeof(back)) != NULL)
+        {
+                sprintf(here, "%.1000s", root);
+                k = wb_in_ebac(start_with);
                 if (chdir(back) != 0)
                         return (0);
                 return (k);
@@ -3241,9 +3253,19 @@ int import_main(int argc, char **argv)
                 }
                 return (gb_main(argc, argv));
         }
+        if (argc >= 2 && strcmp(argv[1], "wayback") == 0)
+        {
+                if ((dir = getenv("BIBLEROOT")) == NULL || *dir == '\0' || chdir(dir) != 0 ||
+                    getcwd(here, sizeof(here)) == NULL)
+                {
+                        fprintf(stderr, "bible --import wayback: BIBLEROOT must name the folder EBaC is in.\n");
+                        return (1);
+                }
+                return (wb_main(argc, argv));
+        }
         if (argc < 2 || source_named(argv[1]) == NULL)
         {
-                fprintf(stderr, "usage: bible --import thiagobodruk|scrollmapper|gutenberg ...\n");
+                fprintf(stderr, "usage: bible --import thiagobodruk|scrollmapper|gutenberg|wayback ...\n");
                 return (2);
         }
         src = source_named(argv[1]);

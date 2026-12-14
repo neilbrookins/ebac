@@ -31,7 +31,7 @@ The other ways below are for when you want something the web browser can't give 
 | **Touch screen** (tap, swipe, pinch) | Yes | Yes | No | No |
 | **Mouse** (click, wheel) | Yes | Yes | No | No |
 | **Voice** | No | No (add way 3) | Yes: spoken questions, spoken answers | No |
-| **Adding translations** (A) | Yes, all three places | Yes, all three places | Yes, by voice (if you allow it) | Yes, all three places |
+| **Adding translations** (A) | Yes, all four places | Yes, all four places | Yes, by voice (if you allow it) | Yes, all four places |
 | **Search history** | Kept in that browser, on that device | Kept on the server, for each user (each Home Assistant user, or each Docker login) | No (each voice device keeps its place) | Kept for each user of the computer |
 | **Several people** | Each person's own browser | Everyone in the household, from any device on the network, sharing the translations added | Everyone who can talk to Home Assistant | Each user of the computer |
 | **Updates** | Automatic: always the newest | The app: Home Assistant offers them. Docker: one command | Through Home Assistant | Docker: one command. Source: two commands |
@@ -44,7 +44,7 @@ Open **[neilbrookins.github.io/ebac](https://neilbrookins.github.io/ebac/)**. Th
 
 - **Touch:** tap a menu choice, a translation or a search result; swipe up and down to page; pinch to make the text larger or smaller.
 - **Mouse:** click as you would tap; on the main menu, the wheel makes the text larger or smaller. **F** and **f** on the main menu do the same from the keyboard.
-- **Translations:** **A** on the main menu adds them from thiagobodruk/bible (**T**), scrollmapper/bible_databases (**S**) or Project Gutenberg (**P**), as in every other way.
+- **Translations:** **A** on the main menu adds them from thiagobodruk/bible (**T**), scrollmapper/bible_databases (**S**), Project Gutenberg (**P**) or the Wayback Machine (**W**), as in every other way.
 - **Kept for next time**, in this browser's own storage: the translations you add, your search history, and the size of the text. A different browser, or another device, starts afresh. Clearing the browser's data for the site removes them.
 - **The beep**: where EBaC beeps (nowhere to go, or no room for another key), the page plays a short beep, turns the screen white for a moment, and on an Android phone, buzzes briefly. The faint **⚙** in the top right corner turns any of them off: **Beep**, **Flash the screen**, **Vibrate**. Your choices are kept in this browser, so each device can have its own.
 - **Works with no Internet**: after the first visit, EBaC opens at once from the copy your browser keeps, even in airplane mode (adding a translation still needs the Internet).
@@ -127,7 +127,8 @@ Unlike a printed concordance, EBaC shows complete verses. It indexes every word,
   - [From thiagobodruk/bible (T)](#from-thiagobodrukbible-t)
   - [From scrollmapper/bible_databases (S)](#from-scrollmapperbible_databases-s)
   - [From Project Gutenberg (P)](#from-project-gutenberg-p)
-  - [For all three places](#for-all-three-places)
+  - [From the Wayback Machine (W)](#from-the-wayback-machine-w)
+  - [For all four places](#for-all-four-places)
   - [Adding one by hand](#adding-one-by-hand)
   - [How `make` keeps the indexes up to date](#how-make-keeps-the-indexes-up-to-date)
 - [History](#history)
@@ -550,17 +551,18 @@ See [`docs`](docs) for more examples.
 
 ## Adding other translations
 
-EBaC comes with the King James Version (`AV`). To add other translations, press **A** at EBaC's main menu. EBaC then asks **where to add from: one of three places**, each with its own collection and its own steps. Choose one:
+EBaC comes with the King James Version (`AV`). To add other translations, press **A** at EBaC's main menu. EBaC then asks **where to add from: one of four places**, each with its own collection and its own steps. Choose one:
 
 1. **T** (or **1**): [**thiagobodruk/bible**](#from-thiagobodrukbible-t), on GitHub. Some 140 Bibles in 85 languages, including the New International Version and the New Living Translation. Their short names end in `-TB`.
 2. **S** (or **2**): [**scrollmapper/bible_databases**](#from-scrollmapperbible_databases-s), on GitHub. 140 translations in 56 languages, from CrossWire, such as the American Standard Version, the Berean Standard Bible and the Douay-Rheims. Their short names end in `-SM`.
 3. **P** (or **3**): [**Project Gutenberg**](#from-project-gutenberg-p). Particular texts, by ebook number: the Book of Mormon, the World English Bible, the Qur'an in three translations, and others. Their short names end in `-PG`.
+4. **W** (or **4**): [**the Wayback Machine**](#from-the-wayback-machine-w). Texts from web sites now gone, as the Internet Archive keeps them, a part at a time: the LOLCat Bible, for now. Their short names end in `-WB`.
 
 **X** goes back to the main menu. (**S** was **G**, for GitHub, before there were two places there.)
 
-**Short names.** Every translation added has two letters at the end of its short name, after a dash, saying where it came from: `-TB` thiagobodruk/bible, `-SM` scrollmapper/bible_databases, `-PG` Project Gutenberg. The part before the dash is the translation's own short name (`KJVA` in `KJVA-SM`); the ending only keeps the same translation from two places apart, as folders and under **C**, and tells you which of the three to go back to, to remove or update it. EBaC's own (`AV`) has none. A translation added from scrollmapper/bible_databases before its names ended in `-SM` (app 2.16.0) keeps its old name (`WLC`): **S** lists it again under that name with "(old name)", where **r** removes it, and it can be added again as `WLC-SM`.
+**Short names.** Every translation added has two letters at the end of its short name, after a dash, saying where it came from: `-TB` thiagobodruk/bible, `-SM` scrollmapper/bible_databases, `-PG` Project Gutenberg, `-WB` the Wayback Machine. The part before the dash is the translation's own short name (`KJVA` in `KJVA-SM`); the ending only keeps the same translation from two places apart, as folders and under **C**, and tells you which of the four to go back to, to remove or update it. EBaC's own (`AV`) has none. A translation added from scrollmapper/bible_databases before its names ended in `-SM` (app 2.16.0) keeps its old name (`WLC`): **S** lists it again under that name with "(old name)", where **r** removes it, and it can be added again as `WLC-SM`.
 
-A translation is removed from the same place it was added from. What works the same way in all three (licenses, removing, disk space, and which translation EBaC starts with) is under [For all three places](#for-all-three-places). A translation you already have as files can also be [added by hand](#adding-one-by-hand), with nothing downloaded.
+A translation is removed from the same place it was added from. What works the same way in all four (licenses, removing, disk space, and which translation EBaC starts with) is under [For all four places](#for-all-four-places). A translation you already have as files can also be [added by hand](#adding-one-by-hand), with nothing downloaded.
 
 ### From thiagobodruk/bible (T)
 
@@ -656,7 +658,41 @@ BIBLEROOT=$PWD ./bible --import gutenberg --remove BOM-PG
 BIBLEROOT=$PWD ./bible --import gutenberg --list
 ```
 
-### For all three places
+### From the Wayback Machine (W)
+
+**W** adds a text from a web site that is gone, as the Internet Archive's [Wayback Machine](https://web.archive.org/) keeps it. For now, one:
+
+| Text | Short name | |
+|---|---|---|
+| The LOLCat Bible Translation Project | `LOLCAT-WB` | The whole Bible in lolcat, written by its readers on lolcatbible.com from 2007 to 2010 (Martin Grondin's project), under the GNU Free Documentation License 1.2. Never finished: some chapters were never translated. |
+
+The archive is slow, and asks to be asked slowly (it refuses, for a minute or so, one who asks too often), and each chapter is a page of its own: so EBaC asks for one every 4 seconds or so, and the whole Bible, about 1,200 chapters, takes an hour and a half or more. So a text is added **a part at a time**, as you choose, each part added to what you have:
+
+- **S**: a sample, four chapters (Genesis 1, Psalm 23, John 3, 1 Corinthians 13), in under a minute;
+- **C**: the books or chapters you type, as `genesis, psalms 23, john 1-3`, after it says how long they will take (and asks, if it is more than a minute or so);
+- **A**: all the rest, after it says how long, and asks.
+
+From the first part on, the translation has every book and chapter, so every reference has its place: a chapter not downloaded yet, or one never translated on the site, is there with its verses empty (as many as the King James Version has). The screen says how much is downloaded ("Downloaded: 4 of 1,189 chapters"). A download stopped part way, the page closed or the Internet gone, keeps what it had, and goes on from there the next time.
+
+Everything that is text is kept: each verse by the number the site gives it; a heading before a chapter's first verse is the chapter's heading, and one between verses a heading of the verse after it, shown with `===`; a picture's caption, and any other words (an audio version's credit), a note on the verse before it, shown with `---` (voice leaves notes out). The pictures aren't, nor the site's own frame (its menus, its list of books, its previous and next links).
+
+The archive keeps many copies of a page, from many days, and not all of them are the site's: by 2019 the site was broken, and some of its last copies are its errors, or, for Genesis 1, a page someone else put there. So EBaC takes only a copy that is the site's own page, with its title and its license, the one from when the site was well first.
+
+It can also be run by itself:
+
+```sh
+cd ~/ebac
+BIBLEROOT=$PWD ./bible --import wayback lolcat sample
+BIBLEROOT=$PWD ./bible --import wayback lolcat "genesis, psalms 23"
+BIBLEROOT=$PWD ./bible --import wayback lolcat all
+BIBLEROOT=$PWD ./bible --import wayback --remove LOLCAT-WB
+```
+
+Its license is shown, and agreed to, once, when its first part is added: the parts after it are more of the same text. To remove it, choose **r** and its number on **W**'s first screen.
+
+In the browser version, the archive is reached through the same relay as Project Gutenberg ([`web/relay`](web/relay)).
+
+### For all four places
 
 #### Licenses
 

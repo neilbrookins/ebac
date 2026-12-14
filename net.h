@@ -27,6 +27,11 @@ extern int net_head P((const char *url, char *etag, char *length, char *modified
    / -, where the cursor is, on a terminal (net.c). */
 extern void let_page_draw P((int now));
 
+/* a pause of ms milliseconds between downloads, the spinner turning (and,
+   in a web browser, the page drawn and answering): a site that asks to be
+   asked slowly (the Wayback Machine, wayback.c) */
+extern void net_pause P((int ms));
+
 /* several downloads as one step, for the spinner: busy_many(TRUE) before
    the first, busy_many(FALSE) after the last; the spinner turns from the
    first's start, and isn't erased between them (net.c) */

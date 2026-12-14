@@ -1774,6 +1774,73 @@ a text's layout can be tried, and tested, without building EBaC again.
 tests/numbered.py (in make test) adds two made-up texts so, one in each
 of the ways above, and checks every line written.
 
+Texts from the Wayback Machine (W under A; December 13, 2026, the
+designer's decisions). A translation once on a web site now gone, as the
+Internet Archive keeps it: the LOLCat Bible Translation Project first
+(lolcatbible.com, a MediaWiki, 2007-2010, its text under the GNU Free
+Documentation License 1.2, as each of its pages says), as one
+translation, LOLCAT-WB; "W, Wayback Machine", not a name of its own, so
+that other texts can follow. wayback.c, included in import.c after
+gutenberg.c, whose helpers it shares.
+
+  - A part at a time (the designer: no one should have to wait an hour
+    and a half to try it). Each chapter is a page, about 1,200; the
+    archive refuses, for half a minute to more than a minute, one who
+    asks too often (seen: a page every second or so, refused after a
+    few), and answers in 1 to 4 seconds otherwise. So EBaC asks at
+    most every 4 seconds (WB_PACE), and, refused, waits a minute and
+    asks again (five times; then it stops, keeping what it has). The
+    reader chooses S, a sample of four chapters (under a minute); C,
+    books or chapters typed as at V ("genesis, psalms 23, john 1-3");
+    or A, all the rest; each time it is said how long it will take, and
+    more than a dozen chapters are asked about first. Each part is
+    added to what is there; a chapter downloaded already isn't again.
+  - Every chapter, from the start (the designer: a placeholder, for one
+    who may add to it some day). The translation has the AV's books,
+    chapters and verses from its first part on: a chapter not yet
+    downloaded, or untranslated on the site, is the AV's verses, empty,
+    so that every reference has its place. (The AV is EBaC's own, always
+    there; its numbering is the site's, whose pages are the AV's
+    chapters.) What has been downloaded is kept in the translation's
+    folder: pages/NAME, each page as its chapter's lines, and pages.list,
+    each page's state, written as each is done ("text"; "empty",
+    untranslated on the site; "unsaved", the archive has no good copy),
+    so a download stopped (the page closed, the Internet gone) goes on
+    from there the next time. The books are written again from these,
+    and indexed, after each part.
+  - Everything that is text (the designer: notes too; not the
+    pictures). Each verse by the number the site gives it (the wiki
+    marks each, <span id="N">); a number missing, its verse empty; the
+    same number again, more of the verse before. A heading (h2-h6)
+    before a chapter's first verse is part of its verse 0; one between
+    verses, a heading of the verse after it ("= "); a picture's caption,
+    a notice ("Note: Spoiler Alert"), an audio version's credit, any
+    other text, a note ("- ") on the verse before it, or part of verse 0
+    before the first. Left out: the wiki's frame (its side box of books,
+    its previous and next chapters, its menus), and an image's "enlarge"
+    link.
+  - Only the site's own copy. The archive keeps many copies of a page;
+    the site broke in 2018-2019, and its last copies are its errors (502),
+    and, for Genesis 1 in 2019, a "PHP Mailer" page, put there by whoever
+    broke in: saved by the archive as 200, like the rest. A copy is
+    taken only if it has the page's own title ("Genesis 1 - LOLCat Bible
+    Translation Project") and the license line; the one nearest 2017 (the
+    site well) first, else the newest good copy the archive lists (its
+    CDX list) from 2017 or before, else after.
+  - The list, data (as Gutenberg's): a text's key, short name, title;
+    its site; how its pages' titles end; its license and credit; the
+    year it was well; its sample; its books and their pages' names
+    ("Psalm" for Psalm_23; the side box lists 62 of the 66 books, so the
+    books are written here, checked against the archive). --known FILE,
+    --from DIR (pages from files) and --pace 0 let tests/wayback.py add
+    made-up pages without the network; it is in make test.
+  - In a web page, through the relay (web/relay/gutenberg-relay.js),
+    which now passes also, and only, a copy of a page of a site the
+    importer knows, and the archive's list of a page's copies: no open
+    proxy. W is offered wherever P is.
+  - The license shown, and agreed to, once (kept in the file "wayback"):
+    each part after is more of the same text, under the same license.
+
 The address, from the number. The number is looked up first in the
 list built in (a number not there is refused, with no request made).
 The address of its plain text in UTF-8 is then made from it, in

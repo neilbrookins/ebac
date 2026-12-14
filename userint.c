@@ -153,11 +153,14 @@ static int screen_key P((void));
 ** A)dd: where to add a text from (November 2026; the designer's request).
 ** Each place is known by its letter: T)hiagobodruk/bible (its XML Bibles,
 ** the first since November 8), S)crollmapper/bible_databases (G for
-** GitHub before), both by language, and P)roject Gutenberg, by ebook
-** number: the importer in C (import.c, gutenberg.c), in EBaC itself. A
+** GitHub before), both by language, P)roject Gutenberg, by ebook
+** number, and W)ayback Machine (December 13, 2026), texts from web sites
+** now gone, a part at a time: the importer in C (import.c, gutenberg.c,
+** wayback.c), in EBaC itself. A
 ** new place is another line here, and another source in import.c. Each importer adds, and removes, only its own texts; the short
 ** name of a text from thiagobodruk/bible ends in "-TB" (KJVA-TB), and of
-** one from Project Gutenberg in "-PG" (DRC-PG), so that the same
+** one from Project Gutenberg in "-PG" (DRC-PG), and from the Wayback
+** Machine in "-WB" (LOLCAT-WB), so that the same
 ** translation from each place can be kept side by side.
 */
 /*
@@ -213,11 +216,18 @@ static void add_menu(void)
                 if (gutenberg[0] != '\0')
                         printf("P)roject Gutenberg: a text, by its ebook\n"
                                "   number (its short name ends in -PG)\n\n");
+                if (gutenberg[0] != '\0')
+                        printf("W)ayback Machine: a text from a web site now\n"
+                               "   gone, a part at a time (ends in -WB)\n\n");
                 printf("X) Back to the main menu\n\n");
-                printf("Please press %s%s%sor X now.\n",
+                /* (49 columns at most, a phone's: with all four, no
+                   "now") */
+                printf("Please press %s%s%s%sor X%s.\n",
                        thiagobodruk[0] != '\0' ? "T (1), " : "",
                        scrollmapper[0] != '\0' ? "S (2), " : "",
-                       gutenberg[0] != '\0' ? "P (3), " : "");
+                       gutenberg[0] != '\0' ? "P (3), " : "",
+                       gutenberg[0] != '\0' ? "W (4), " : "",
+                       gutenberg[0] != '\0' ? "" : " now");
                 scr_mode("menu");
                 key = tolower(screen_key());
                 if ((key == 't' || key == '1') && thiagobodruk[0] != '\0')
@@ -234,6 +244,13 @@ static void add_menu(void)
                 if ((key == 'p' || key == '3') && gutenberg[0] != '\0')
                 {
                         add_in_ebac("gutenberg");
+                        return;
+                }
+                /* (where Gutenberg can be had, the Wayback Machine can: in a
+                   web page, through the same relay) */
+                if ((key == 'w' || key == '4') && gutenberg[0] != '\0')
+                {
+                        add_in_ebac("wayback");
                         return;
                 }
                 if (key == 'x' || key == 0x1b || key == '\r')

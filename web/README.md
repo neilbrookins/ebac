@@ -120,3 +120,12 @@ last update, copyright status) is only on www.gutenberg.org. The relay
 streams: each file goes on to the browser as it comes, never held whole
 in the Worker's memory.
 
+The same relay serves W (the Wayback Machine), whose answers don't let a
+page read them either: only a copy of a page of a site that
+`wayback.c` knows (its `WAYBACK_SITES`, such as lolcatbible.com), as
+`/web.archive.org/web/STAMPid_/SITE?title=NAME`, and the archive's list
+of a page's copies (`/web.archive.org/cdx/search/cdx?url=...`). A relay
+set up before December 13, 2026 needs its code replaced again (the same
+steps: **Edit code**, paste, **Deploy**) for W to work in the web page;
+P works either way.
+
