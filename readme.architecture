@@ -2912,3 +2912,30 @@ the browser's own fetch in the browser.
     as P is Project Gutenberg on the Add menu), which beep there, and on
     the menus a swipe sideways sends x, back (a beep on the main menu).
     "There is no book by that name" stays a message: it says what to do.
+
+
+EBaC's release number
+---------------------
+
+(December 14, 2026; the designer: the number EBaC shows, on its
+Information screen and when asked "what version of EBaC is this?",
+stayed 2.3.4 from November 16 through six releases of the Home Assistant
+app, and someone looking at it could think himself up to date when he
+wasn't.)
+
+EBAC_RELEASE (userint.c) is the program's own release, apart from the Home
+Assistant app's version (which goes up for its own changes too) and from
+the commit (which changes with every change, tests and documents too). It
+goes up with each release that changes the program, before the app is
+pinned to that commit:
+
+  - the middle number for anything new it does (2.3.4 to 2.4.0: the bell
+    and its settings, speakers' headings, the numbered texts from
+    Project Gutenberg, the Wayback Machine);
+  - the last for fixes alone (2.4.0 to 2.4.1);
+  - the first for a change that leaves added translations or the
+    concordance to be made again.
+
+The commit is tagged with it ("v2.4.0"), so each release can be had from
+GitHub as it was. A release that changes only the app (its system
+software, its options) leaves EBAC_RELEASE as it is.

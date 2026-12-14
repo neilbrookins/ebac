@@ -18,8 +18,12 @@
 ** it was built from and its date, such as "715d8dd, 2026-10-24" (from git,
 ** or from version.txt in a downloaded archive), as EBAC_COMMIT, and a
 ** package such as the Home Assistant app can name itself in EBAC_PACKAGE.
+** EBAC_RELEASE goes up with each release of the app or the web page that
+** changes the program (the middle number for what it does new, the last
+** for fixes alone), and that commit is tagged ("v2.4.0"): see "EBaC's
+** release number" in readme.architecture.
 */
-#define EBAC_RELEASE "2.3.4"
+#define EBAC_RELEASE "2.4.0"
 char ebac_release[] = EBAC_RELEASE;   /* (for ebac-api's info too) */
 #ifndef EBAC_COMMIT
 #       define EBAC_COMMIT ""

@@ -28,6 +28,6 @@ body:
     attributes:
       label: Version
       description: On EBaC's main menu, I, then its Diagnostics page shows the version and commit.
-      placeholder: "2.3.4, commit 75b3dd3"
+      placeholder: "2.4.0, commit 1a2b3c4"
     validations:
       required: false
