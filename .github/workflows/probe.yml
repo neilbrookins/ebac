@@ -2,19 +2,25 @@ name: Probe relay
 on:
   push:
     branches: [probe-relay]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Fetch the top 10 Gutenberg texts
         run: |
-          mkdir texts
+          mkdir -p probe-texts
           for n in 1342 11 2701 84 100 1661 18637 46 345 98; do
-            curl -sSL --retry 3 -o texts/$n.txt "https://www.gutenberg.org/ebooks/$n.txt.utf-8" || \
-            curl -sSL --retry 3 -o texts/$n.txt "https://www.gutenberg.org/cache/epub/$n/pg$n.txt"
-            ls -l texts/$n.txt
+            curl -sSL --retry 3 -o probe-texts/$n.txt "https://www.gutenberg.org/ebooks/$n.txt.utf-8" || \
+            curl -sSL --retry 3 -o probe-texts/$n.txt "https://www.gutenberg.org/cache/epub/$n/pg$n.txt"
+            ls -l probe-texts/$n.txt
           done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: texts
-          path: texts
+      - name: Commit them to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add probe-texts
+          git commit -m "probe: Gutenberg's top 10 texts (temporary) [skip ci]"
+          git push
