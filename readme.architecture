@@ -1841,6 +1841,97 @@ gutenberg.c, whose helpers it shares.
   - The license shown, and agreed to, once (kept in the file "wayback"):
     each part after is more of the same text, under the same license.
 
+Books in prose (P under A; December 20, 2026, the designer's decisions).
+The next step toward almost any ebook number: books that number their
+chapters but not their verses, as most do, Project Gutenberg's most read
+first (its "Top 100 EBooks last 30 days", December 19, 2026). Its ten:
+
+  - 1342 Pride and Prejudice, 11 Alice's Adventures in Wonderland, 2701
+    Moby-Dick, 46 A Christmas Carol, 345 Dracula: one numbering of
+    chapters each; the "prose" format, added now (PRIDE-PG, ALICE-PG,
+    MOBYDICK-PG, CAROL-PG, DRACULA-PG).
+  - 98 A Tale of Two Cities, 84 Frankenstein, 1661 The Adventures of
+    Sherlock Holmes: numberings that start again (Book the First, the
+    Second, the Third; Letters 1-4, then Chapters 1-24; twelve stories,
+    some of them in parts I, II, III). Next: an EBaC book each, so that
+    the numbers printed are the numbers typed (the designer's choice,
+    over one book numbered through).
+  - 100 The Complete Works of William Shakespeare: a book a work; a
+    play's acts its chapters, a speech a verse (its speaker's name
+    first), a scene's heading a heading ("==="), as the designer chose,
+    over scenes numbered through a play; the sonnets a chapter each, a
+    line a verse. After the others.
+  - 18637 The Constitution of the United States of America: Analysis and
+    Interpretation: a reference work of 3.8 MB, its footnotes in the
+    thousands, a table of cases, an index; left for now (the designer's
+    decision).
+
+And after them: an ebook number EBaC doesn't know isn't refused, but its
+layout worked out from the text (its headings, from its contents and
+their form), what was found shown ("61 chapters, 2,061 paragraphs"),
+and added if the user says so; the form for asking, if nothing is found
+(the designer's choice). The texts above, each described by hand, are
+then its tests: what it works out must be what they say.
+
+A paragraph a verse, so that Dracula 3:12 is its chapter 3's twelfth
+paragraph, and searching, showing and reading aloud work as for any
+translation (the Qur'an showed that a translation's books needn't be the
+Bible's). The format, "prose" (gr_split() in gutenberg.c), is described
+by data, as "numbered" is: "layout chapter TEXT", a line that starts a
+chapter, "#" its number, in figures or Roman numerals, letters in either
+case, a space any spaces ("CHAPTER #": "CHAPTER I.", "Chapter XLVI.",
+"CHAPTER 1. Loomings."; "STAVE #": "STAVE I:  MARLEY'S GHOST"); without
+"#", a chapter not numbered, after the numbered ones, the line all it is
+("Epilogue", Moby-Dick's 136th; "NOTE", Dracula's 28th, its afterword).
+A book line gives the book's name. Worked out from the text, not said:
+
+  - A heading starts a paragraph, and the numbers go in order from 1: a
+    line of the contents, another heading next to it or in its
+    paragraph, isn't one (Moby-Dick's contents are a line each, blank
+    lines between; Dracula's a paragraph); nor is a number out of order,
+    which is text. A heading may be within an illustration's caption
+    (Pride and Prejudice's chapter I, "[Illustration: ·PRIDE AND
+    PREJUDICE· Chapter I.]"), which starts the chapter.
+  - What comes before chapter 1 (the title page, a preface, the
+    contents, Moby-Dick's Etymology and Extracts) is chapter 0, a row
+    each, as for the other formats.
+  - A chapter's heading is its verse 0, "===" in the margin: its
+    paragraph's lines (Alice's "CHAPTER I." and "Down the Rabbit-Hole"
+    under it, each kept; a long one's wrapped lines joined), and a
+    paragraph of a line in capitals after it, its title (Dracula's
+    "JONATHAN HARKER'S JOURNAL"), but not one all in _italics_
+    ("(_Kept in shorthand._)", its verse 1).
+  - A paragraph is a verse, its lines joined; one set in (a line of it
+    indented: a poem, a letter, a telegram) keeps its lines, each a part
+    (a new line on the screen), but where a line was only wrapped (the
+    next line's first word not fitting after it). A letter's closing
+    ("Yours ever,") after a line full to the margin can't be told from a
+    wrapped line, and is joined to it.
+  - An illustration, "[Illustration: ...]", its caption over several
+    lines and blank ones, brackets within it ("[_Copyright 1894 by
+    George Allen._]]"), is kept as printed, a note on the verse before
+    it ("- "), as the Wayback Machine's captions are; one before a
+    chapter's first paragraph, a note on its verse 0.
+  - A line without letters or digits ("*   *   *") is the page's
+    layout, and isn't kept, as in the other formats; a line of the
+    transcriber's markup ("/ * RIGHT ... * /", nine in Pride and
+    Prejudice) is kept without it. Italics stay as printed, _so_.
+  - What follows the last chapter is its text: Alice's "THE END", the
+    printer's lines and a publisher's list of books after Dracula, as
+    printed.
+
+What it found is said as it is added ("chapters 61, paragraphs 2061,
+illustrations 155, set in 13, layout lines 0, markup 9"), and the five
+were checked so: each its chapters all found, in order (61; 135 and the
+Epilogue; 5; 12; 27 and the Note), each heading's verse 0 read through.
+tests/prose.py (in make test) adds a made-up novel with each rule, and
+checks every line written.
+
+References. A reference starting "the" ("the book of Genesis") was read
+without it, so that a book whose name starts so (a novel's, "The
+Adventure of the Speckled Band") couldn't be named: now its words are
+tried as they are too, if the name without "the" is no book's.
+
 The address, from the number. The number is looked up first in the
 list built in (a number not there is refused, with no request made).
 The address of its plain text in UTF-8 is then made from it, in

@@ -31,9 +31,9 @@
 ** EBaC shows it), and the start of the heading that begins it in the text
 ** ("text": a book without chapters or verses; "translation": one of
 ** several in a text). The formats: see add-gutenberg.sh, and
-** split_chapters() and the others below; "numbered", the newest, is
-** described by "layout" lines (see gn_split()), so that a text laid out
-** as one already known needs only its lines here.
+** split_chapters() and the others below; "numbered" and "prose", the
+** newest, are described by "layout" lines (see gn_split() and gr_split()),
+** so that a text laid out as one already known needs only its lines here.
 */
 static const char gb_builtin[] =
 "16955\tYUSUFALI-PG PICKTHALL-PG SHAKIR-PG\tsidebyside\tThe Qur'an in three translations\ten\n"
@@ -272,7 +272,24 @@ static const char gb_builtin[] =
 "book\tDe Epistel St. Jakobi\tDe Epistel St. Jakobi.\n"
 "book\tDe Epistel St. Jud\303\244\tDe Epistel St. Jud\303\244.\n"
 "book\tDe Apenbarung vun St. Johannes, de Theolog\tDe Apenbarung vun St. Johannes, de Theolog.\n"
-"book\tDat Psalmbok vun David\tDat Psalmbok vun David.\n";
+"book\tDat Psalmbok vun David\tDat Psalmbok vun David.\n"
+"11\tALICE-PG\tprose\tAlice's Adventures in Wonderland\ten\n"
+"layout\tchapter\tCHAPTER #\n"
+"book\tAlice's Adventures in Wonderland\n"
+"46\tCAROL-PG\tprose\tA Christmas Carol\ten\n"
+"layout\tchapter\tSTAVE #\n"
+"book\tA Christmas Carol\n"
+"345\tDRACULA-PG\tprose\tDracula\ten\n"
+"layout\tchapter\tCHAPTER #\n"
+"layout\tchapter\tNOTE\n"
+"book\tDracula\n"
+"1342\tPRIDE-PG\tprose\tPride and Prejudice\ten\n"
+"layout\tchapter\tCHAPTER #\n"
+"book\tPride and Prejudice\n"
+"2701\tMOBYDICK-PG\tprose\tMoby-Dick; or, The Whale\ten\n"
+"layout\tchapter\tCHAPTER #\n"
+"layout\tchapter\tEpilogue\n"
+"book\tMoby Dick\n";
 
 /* The list in use: the one above; and, before it, what --known FILE gives,
    so that a text's layout can be tried, and tested, without building EBaC
@@ -2448,6 +2465,534 @@ static void gb_split_numbered(const char *folder)
 }
 
 /* ------------------------------------------------------------------------
+** The "prose" format (the designer, December 20, 2026: books that number
+** their chapters but not their verses, novels first, Project Gutenberg's
+** most read; a paragraph a verse). Described by its "layout" lines in
+** KNOWN, as "numbered" is:
+**
+**   layout  chapter  TEXT    a line that starts a chapter: "#" its number,
+**                            in figures or Roman numerals ("CHAPTER #":
+**                            "CHAPTER I.", "Chapter 1. Loomings.", "STAVE
+**                            I:  MARLEY'S GHOST"), letters in either case;
+**                            without "#", a chapter not numbered, after the
+**                            numbered ones ("Epilogue"), the line all it is
+**
+** A chapter's heading is a line that starts a paragraph, and its numbers
+** go in order from 1; one with another heading next, or in its paragraph,
+** is a line of the contents, not a heading. A heading may be within an illustration's
+** caption ("[Illustration: ... Chapter I.]"), which then starts its chapter.
+**
+** What it makes: what comes before chapter 1 (the title page, a preface,
+** the contents) is chapter 0, a row each, as the other formats do it; a
+** chapter's heading is its verse 0 (with the lines of its paragraph, and a
+** paragraph of a line in capitals after it: Dracula's "JONATHAN HARKER'S
+** JOURNAL"); each paragraph after it is a verse, its lines joined, but
+** for a paragraph set in (a line of it indented: a poem, a letter), whose
+** lines are kept, each a part of the verse (a new line on the screen),
+** but where a line was only wrapped; an illustration ("[Illustration:
+** ...]", its caption, over several lines and blank ones, brackets within
+** it) is a note on the verse before it ("- "). A line without letters or
+** digits ("*   *   *") is the page's layout, and isn't kept; a line of
+** markup, "/ * RIGHT ... * /", is kept without it.
+*/
+#define GR_TEMPLATES 8
+static struct
+{
+        char *folder, *outpath;
+        FILE *out;
+        long width, verses, chap, vnum;
+        long chapters, paragraphs, illustrations, set_in, dropped, markup;
+        int have;
+        char *text, *notes_s;
+        char *bookname, *chap_t[GR_TEMPLATES];
+        int nchap_t;
+        GbList clean;           /* the text's lines, markup and layout out */
+        GbList intro;
+} gr;
+
+/* a Roman numeral's value, or -1 (its length in *len) */
+static long gr_roman(const char *s, long *len)
+{
+        static const char digits[] = "IVXLCDM";
+        static const long value[] = { 1, 5, 10, 50, 100, 500, 1000 };
+        long total = 0, i, n = 0, v, next;
+        const char *d;
+        char back[40];
+
+        while (s[n] != '\0' && (d = strchr(digits, toupper(UCHAR(s[n])))) != NULL && n < 30)
+                n++;
+        if (n == 0)
+                return (-1);
+        for (i = 0; i < n; i++)
+        {
+                v = value[strchr(digits, toupper(UCHAR(s[i]))) - digits];
+                next = i + 1 < n ? value[strchr(digits, toupper(UCHAR(s[i + 1]))) - digits] : 0;
+                total += v < next ? -v : v;
+        }
+        if (total <= 0 || total > 3999)
+                return (-1);
+        /* (only as it would be written: "IIII" isn't one) */
+        {
+                static const char *const r[] = { "M", "CM", "D", "CD", "C", "XC", "L", "XL",
+                                                 "X", "IX", "V", "IV", "I" };
+                static const long rv[] = { 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1 };
+                long t = total, k;
+
+                back[0] = '\0';
+                for (k = 0; k < 13; k++)
+                        while (t >= rv[k])
+                        {
+                                strcat(back, r[k]);
+                                t -= rv[k];
+                        }
+        }
+        for (i = 0; i < n; i++)
+                if (toupper(UCHAR(s[i])) != back[i])
+                        return (-1);
+        if (back[n] != '\0')
+                return (-1);
+        *len = n;
+        return (total);
+}
+
+/* t (trimmed) starts with template tp: its number (0 if it has no "#"), or
+   -1. Letters match in either case, a space any spaces; a number is
+   followed by neither a letter nor a digit. Without "#", the line must be
+   it, but for punctuation after it. */
+static long gr_template(const char *t, const char *tp)
+{
+        const char *p = t;
+        long n = 0, len;
+        int numbered = FALSE;
+
+        for (; *tp != '\0'; tp++)
+        {
+                if (*tp == '#')
+                {
+                        if (isdigit(UCHAR(*p)))
+                        {
+                                n = strtol(p, NULL, 10);
+                                while (isdigit(UCHAR(*p)))
+                                        p++;
+                        }
+                        else if ((n = gr_roman(p, &len)) > 0)
+                                p += len;
+                        else
+                                return (-1);
+                        if (isalnum(UCHAR(*p)))
+                                return (-1);
+                        numbered = TRUE;
+                }
+                else if (*tp == ' ')
+                {
+                        if (*p != ' ' && *p != '\t')
+                                return (-1);
+                        while (*p == ' ' || *p == '\t')
+                                p++;
+                }
+                else if (tolower(UCHAR(*p)) != tolower(UCHAR(*tp)))
+                        return (-1);
+                else
+                        p++;
+        }
+        if (numbered)
+                return (n > 0 ? n : -1);
+        if (isalnum(UCHAR(p[-1])) && isalnum(UCHAR(*p)))
+                return (-1);
+        for (; *p != '\0'; p++)
+                if (isalnum(UCHAR(*p)) || UCHAR(*p) >= 128)
+                        return (-1);
+        return (0);
+}
+
+/* t a chapter's heading: its number (0 not numbered), or -1 */
+static long gr_heading(const char *t)
+{
+        long i, n;
+
+        for (i = 0; i < gr.nchap_t; i++)
+                if ((n = gr_template(t, gr.chap_t[i])) >= 0)
+                        return (n);
+        return (-1);
+}
+
+/* an illustration's line, without its "[Illustration:" and its brackets */
+static char *gr_caption_line(const char *line)
+{
+        char *t = gb_trim(line), *e;
+
+        if (strncmp(t, "[Illustration", 13) == 0)
+        {
+                t += 13;
+                if (*t == ':')
+                        t++;
+        }
+        while (*t == '[' || *t == ' ')
+                t++;
+        e = t + strlen(t);
+        while (e > t && (e[-1] == ']' || e[-1] == ' '))
+                e--;
+        return (gb_n(t, (size_t) (e - t)));
+}
+
+/* The blocks of the text: paragraphs ('p') and illustrations ('i'), lines
+   from..to of gr.clean (an illustration's blank lines among them) */
+typedef struct
+{
+        int kind;
+        long from, to;
+        long heading;           /* its chapter's number (0 not numbered), or -1 */
+} GrBlock;
+
+static GrBlock *gr_block = NULL;
+static long gr_nblock = 0, gr_block_size = 0;
+
+static void gr_add_block(int kind, long from, long to)
+{
+        if (gr_nblock == gr_block_size)
+        {
+                gr_block_size = gr_block_size ? gr_block_size * 2 : 1024;
+                gr_block = (GrBlock *) realloc(gr_block, (size_t) gr_block_size * sizeof(GrBlock));
+                if (gr_block == NULL)
+                        gb_fail("out of memory");
+        }
+        gr_block[gr_nblock].kind = kind;
+        gr_block[gr_nblock].from = from;
+        gr_block[gr_nblock].to = to;
+        gr_block[gr_nblock].heading = -1;
+        gr_nblock++;
+}
+
+/* a block's heading, as its first line has it (an illustration's: any of
+   its lines), in or out of order: its number, or -1 */
+static long gr_block_heading(GrBlock *b)
+{
+        long i, n;
+        char *t;
+
+        if (b->kind == 'p')
+        {
+                /* (a paragraph with more of them, the contents: none) */
+                for (i = b->from + 1; i <= b->to; i++)
+                        if (gr_heading(gb_plain(gb_trim(gb_at(&gr.clean, i)))) >= 0)
+                                return (-1);
+                return (gr_heading(gb_plain(gb_trim(gb_at(&gr.clean, b->from)))));
+        }
+        for (i = b->from; i <= b->to; i++)
+        {
+                t = gr_caption_line(gb_at(&gr.clean, i));
+                if (t[0] != '\0' && (n = gr_heading(gb_plain(t))) >= 0)
+                        return (n);
+        }
+        return (-1);
+}
+
+static long gr_indent(const char *raw)
+{
+        long ind = 0;
+
+        for (; *raw == ' ' || *raw == '\t'; raw++)
+                ind += *raw == '\t' ? 8 - ind % 8 : 1;
+        return (ind);
+}
+
+/* a paragraph's text: its lines joined; set in (a line indented), its lines
+   kept, as parts, where they weren't only wrapped. lines: so, set in or not
+   (a heading's: "CHAPTER I.", its title on the next line) */
+static char *gr_paragraph(GrBlock *b, int lines)
+{
+        long i;
+        int set_in = lines, wrapped;
+        char *s = gb_s(""), *raw, *prev = NULL;
+
+        for (i = b->from; i <= b->to && !set_in; i++)
+                if (gr_indent(gb_at(&gr.clean, i)) >= 2)
+                        set_in = TRUE;
+        if (set_in && !lines && b->to > b->from)
+                gr.set_in++;
+        for (i = b->from; i <= b->to; i++)
+        {
+                raw = gb_at(&gr.clean, i);
+                if (gb_trim(raw)[0] == '\0')
+                        continue;
+                if (prev == NULL)
+                        s = gb_plain(raw);
+                else
+                {
+                        /* (wrapped there: this line's first word didn't fit
+                           after the one before) */
+                        wrapped = gr_indent(prev) + gb_chars(gb_trim(prev)) + 1 +
+                                  gb_chars(gb_first_word(gb_trim(raw))) > gr.width;
+                        s = gb_cat3(s, set_in && !wrapped ? " \t " : " ", gb_plain(raw));
+                }
+                prev = raw;
+        }
+        return (s);
+}
+
+/* an illustration's text: its lines, joined (the blank ones left out) */
+static char *gr_illustration(GrBlock *b)
+{
+        long i;
+        char *s = gb_s(""), *t;
+
+        for (i = b->from; i <= b->to; i++)
+        {
+                t = gb_plain(gb_at(&gr.clean, i));
+                if (t[0] != '\0')
+                        s = s[0] == '\0' ? t : gb_cat3(s, " ", t);
+        }
+        return (s);
+}
+
+/* a paragraph of a line in capitals (letters in _italics_ apart, and some
+   not in them): a title, after a chapter's heading */
+static int gr_capitals(GrBlock *b)
+{
+        const char *p;
+        int italic = FALSE, letters = 0;
+
+        if (b->kind != 'p' || b->to != b->from)
+                return (FALSE);
+        for (p = gb_at(&gr.clean, b->from); *p != '\0'; p++)
+        {
+                if (*p == '_')
+                        italic = !italic;
+                else if (!italic && islower(UCHAR(*p)))
+                        return (FALSE);
+                else if (!italic && isupper(UCHAR(*p)))
+                        letters++;
+        }
+        return (letters > 0);
+}
+
+static void gr_put(long c, long v, const char *text)
+{
+        if (gr.out != NULL)
+                fprintf(gr.out, "[%ld:%ld]%s%s\n", c, v, text[0] == '\0' ? "" : " ", text);
+        gr.verses++;
+}
+
+static void gr_flush(void)
+{
+        char *s = gr.text;
+
+        if (!gr.have)
+                return;
+        if (gr.notes_s[0] != '\0')
+                s = s[0] == '\0' ? gb_cat("\t", gr.notes_s) : gb_cat3(s, " \t ", gr.notes_s);
+        gr_put(gr.chap, gr.vnum, s);
+        gr.have = FALSE;
+        gr.text = gr.notes_s = gb_s("");
+}
+
+static void gr_note(const char *s)
+{
+        gr.notes_s = gr.notes_s[0] == '\0' ? gb_cat("- ", s) : gb_cat3(gr.notes_s, " \t - ", s);
+}
+
+static void gr_split(const char *folder)
+{
+        long i, k, lines, depth, from, expected, n, first = -1;
+        const char *p;
+        char *raw, *t, msg[4600];
+        GrBlock *b;
+
+        memset(&gr, 0, sizeof(gr));
+        gr_nblock = 0;
+        gr.folder = gb_s(folder);
+        gr.text = gr.notes_s = gb_s("");
+        for (k = 0; k < gb_ndetail; k++)
+        {
+                if (strcmp(gb_detail[k].kind, "book") == 0 && gr.bookname == NULL)
+                        gr.bookname = gb_detail[k].a;
+                else if (strcmp(gb_detail[k].kind, "layout") == 0 &&
+                         strcmp(gb_detail[k].a, "chapter") == 0 && gr.nchap_t < GR_TEMPLATES)
+                        gr.chap_t[gr.nchap_t++] = gb_detail[k].b;
+        }
+        lines = gb_body.n;
+        if (lines == 0)
+                gb_fail("no text between Gutenberg's START and END lines");
+        if (gr.bookname == NULL || gr.nchap_t == 0)
+                gb_fail("its book, or how its chapters are headed, isn't known");
+        gr.width = gb_wrap_width(&gb_body);     /* (with their indents) */
+        /* Its lines, markup ("/ * RIGHT ... * /") and the page's layout
+           ("*   *   *") out; then its blocks */
+        for (i = 1; i <= lines; i++)
+        {
+                raw = gb_at(&gb_body, i);
+                t = gb_trim(raw);
+                n = (long) strlen(t);
+                if (n >= 5 && strncmp(t, "/*", 2) == 0 && strcmp(t + n - 2, "*/") == 0)
+                {
+                        /* ("/ * NIND", "/ * RIGHT": a word in capitals, how it is set) */
+                        for (p = t + 2; *p == ' '; p++)
+                                ;
+                        while (isupper(UCHAR(*p)))
+                                p++;
+                        while (*p == ' ')
+                                p++;
+                        t = gb_n(p, (size_t) (t + n - 2 - p));
+                        raw = gb_cat(gb_n(raw, (size_t) gr_indent(raw)), gb_trim(t));
+                        gr.markup++;
+                }
+                gb_push(&gr.clean, raw);
+        }
+        depth = 0;
+        from = 0;
+        for (i = 1; i <= lines; i++)
+        {
+                raw = gb_at(&gr.clean, i);
+                t = gb_trim(raw);
+                if (depth > 0)          /* (within an illustration) */
+                {
+                        for (p = t; *p != '\0'; p++)
+                                depth += *p == '[' ? 1 : *p == ']' ? -1 : 0;
+                        if (depth <= 0 || i - from > 100)
+                        {
+                                gr_add_block('i', from, i);
+                                depth = 0;
+                                from = 0;
+                        }
+                        continue;
+                }
+                if (strncmp(t, "[Illustration", 13) == 0)
+                {
+                        if (from > 0)
+                                gr_add_block('p', from, i - 1);
+                        from = i;
+                        for (p = t; *p != '\0'; p++)
+                                depth += *p == '[' ? 1 : *p == ']' ? -1 : 0;
+                        if (depth <= 0)
+                        {
+                                gr_add_block('i', i, i);
+                                depth = 0;
+                                from = 0;
+                        }
+                        continue;
+                }
+                for (p = t; *p != '\0' && !isalnum(UCHAR(*p)) && UCHAR(*p) < 128; p++)
+                        ;
+                if (t[0] != '\0' && *p == '\0')
+                {
+                        gr.dropped++;   /* (the page's layout) */
+                        gb_put_at(&gr.clean, i, gb_s(""));
+                        t = gb_s("");
+                }
+                if (t[0] == '\0')
+                {
+                        if (from > 0)
+                                gr_add_block('p', from, i - 1);
+                        from = 0;
+                        continue;
+                }
+                if (from == 0)
+                        from = i;
+        }
+        if (from > 0)
+                gr_add_block(depth > 0 ? 'i' : 'p', from, lines);
+        /* Its chapters' headings: in order, from 1; a line of the contents
+           (another heading next) isn't one */
+        expected = 1;
+        for (k = 0; k < gr_nblock; k++)
+        {
+                b = &gr_block[k];
+                if ((n = gr_block_heading(b)) < 0)
+                        continue;
+                if (k + 1 < gr_nblock && gr_block_heading(&gr_block[k + 1]) >= 0)
+                        continue;
+                if (n == expected || (n == 0 && expected > 1))
+                {
+                        b->heading = n;
+                        if (n > 0)
+                                expected++;
+                        if (first < 0)
+                                first = k;
+                }
+        }
+        if (first < 0)
+        {
+                sprintf(msg, "no chapter headed \"%.4000s\" (its first)", gr.chap_t[0]);
+                gb_fail(msg);
+        }
+        /* Its book */
+        {
+                char *f = gb_file_of(gr.bookname);
+
+                gr.outpath = gb_cat3(gr.folder, "/", f);
+                gr.out = gb_out(gr.outpath);
+                gb_print(gb_cat(gr.folder, "/booklist"), f, "");
+                gb_print(gb_cat(gr.folder, "/booknames"), gr.bookname, "");
+        }
+        /* Chapter 0: what comes before chapter 1, a row each */
+        for (i = 1; i < gr_block[first].from; i++)
+                gb_push(&gr.intro, gb_trim(gb_at(&gr.clean, i)));
+        {
+                GbList trimmed = { NULL, 0, 0 };
+                long wrap;
+
+                for (i = 1; i <= lines; i++)
+                        gb_push(&trimmed, gb_trim(gb_at(&gr.clean, i)));
+                wrap = gb_wrap_width(&trimmed);
+                gb_list_free(&trimmed);
+                gb_put_intro(&gr.intro, wrap, gr_put, TRUE);
+        }
+        /* The chapters: a heading its verse 0, a paragraph a verse, an
+           illustration a note */
+        for (k = first; k < gr_nblock; k++)
+        {
+                if ((k & 255) == 0)
+                        let_page_draw(FALSE);
+                b = &gr_block[k];
+                if (b->heading >= 0)
+                {
+                        gr_flush();
+                        gr.chap++;
+                        gr.chapters++;
+                        gr.vnum = 0;
+                        gr.have = TRUE;
+                        gr.text = b->kind == 'p' ? gr_paragraph(b, TRUE) : gr_illustration(b);
+                        /* (its title, in capitals, after it) */
+                        while (k + 1 < gr_nblock && gr_block[k + 1].heading < 0 && gr_capitals(&gr_block[k + 1]))
+                        {
+                                k++;
+                                gr.text = gb_cat3(gr.text, " \t ", gr_paragraph(&gr_block[k], TRUE));
+                        }
+                        continue;
+                }
+                if (b->kind == 'i')
+                {
+                        gr_note(gr_illustration(b));
+                        gr.illustrations++;
+                        continue;
+                }
+                gr_flush();
+                gr.vnum++;
+                gr.paragraphs++;
+                gr.have = TRUE;
+                gr.text = gr_paragraph(b, FALSE);
+        }
+        gr_flush();
+        fflush(stdout);
+        fprintf(stderr, "chapters %ld, paragraphs %ld, illustrations %ld, set in %ld, "
+                "layout lines %ld, markup %ld\n", gr.chapters, gr.paragraphs, gr.illustrations,
+                gr.set_in, gr.dropped, gr.markup);
+        gb_ok_books = 1;
+        gb_ok_verses = gr.verses;
+}
+
+static void gb_split_prose(const char *folder)
+{
+        if (setjmp(gb_stop) == 0)
+                gr_split(folder);
+        gb_list_free(&gr.intro);
+        gb_list_free(&gr.clean);
+        free(gr_block);
+        gr_block = NULL;
+        gr_nblock = gr_block_size = 0;
+}
+
+/* ------------------------------------------------------------------------
 ** The "sidebyside" format (split_sidebyside in add-gutenberg.sh): several
 ** translations in one text, each verse a number "002.255" and then a
 ** paragraph per translation, each starting with its key ("Y: "); each
@@ -3628,6 +4173,8 @@ static int gb_add(void)
                 gb_split_verses(folder);
         else if (strcmp(gb_format, "numbered") == 0)
                 gb_split_numbered(folder);
+        else if (strcmp(gb_format, "prose") == 0)
+                gb_split_prose(folder);
         else if (strcmp(gb_format, "sidebyside") == 0)
                 gb_split_sidebyside(here);
         else

@@ -24,7 +24,7 @@
 ** .github/workflows/tag-release.yml): see "EBaC's
 ** release number" in readme.architecture.
 */
-#define EBAC_RELEASE "2.4.0"
+#define EBAC_RELEASE "2.5.0"
 char ebac_release[] = EBAC_RELEASE;   /* (for ebac-api's info too) */
 #ifndef EBAC_COMMIT
 #       define EBAC_COMMIT ""

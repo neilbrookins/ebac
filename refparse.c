@@ -355,19 +355,22 @@ int number_of(char *text)
 */
 int parse_reference(char *text, int *book, int *chapter, int *verse, int *to, char *why)
 {
-        int i = 0, n;
+        int i = 0, n, start;
 
         *book = *chapter = *verse = *to = 0;
         tokenize(text);
         if (i < ntokens && (strcmp(tokens[i], "read") == 0 ||
                             strcmp(tokens[i], "show") == 0))
                 i++;
+        start = i;
         if (i < ntokens && strcmp(tokens[i], "the") == 0)
                 i++;
         if (i + 1 < ntokens && strcmp(tokens[i], "book") == 0 &&
             strcmp(tokens[i + 1], "of") == 0)
                 i += 2;
-        if ((*book = book_at(&i)) == 0)
+        /* (a book whose name starts so, as a novel's may, "The Adventure
+           of the Speckled Band": its words as they are) */
+        if ((*book = book_at(&i)) == 0 && (i = start, *book = book_at(&i)) == 0)
         {
                 strcpy(why, "no book of that name");
                 return (FALSE);

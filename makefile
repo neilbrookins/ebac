@@ -160,14 +160,15 @@ verses: verses.c
 # added or removed by another EBaC, or by voice, while one runs, neither
 # leaves C's list out of date nor stops it (tests/otherebac.py); and that
 # the Gutenberg importer's "numbered" format lays out two made-up texts as
-# expected (tests/numbered.py); and that the importer of texts from the
+# expected (tests/numbered.py), and its "prose" format a made-up novel
+# (tests/prose.py); and that the importer of texts from the
 # Wayback Machine adds made-up wiki pages a part at a time, as expected
 # (tests/wayback.py). Needs Python 3. For memory checking as well, run:
 #   make test TESTSAN="-fsanitize=address,undefined"
 TESTCFLAGS= -O1 -g -Wall -Wextra -DUNIXV $(TESTSAN)
 TESTSRC= bible.c file.c userint.c process.c curses.c utf8.c $(IMPORTSRC)
 # The test also checks that every folder is mentioned in 'trans'.
-test: $(TESTSRC) gutenberg.c wayback.c acrostic.c speakers.c bible.h both.h screen.h utf8.h tests/acrostic.py tests/sidebyside.py tests/booknames.py tests/otherebac.py tests/numbered.py tests/wayback.py indexes ebac-api
+test: $(TESTSRC) gutenberg.c wayback.c acrostic.c speakers.c bible.h both.h screen.h utf8.h tests/acrostic.py tests/sidebyside.py tests/booknames.py tests/otherebac.py tests/numbered.py tests/prose.py tests/wayback.py indexes ebac-api
 	sh translations.sh check --strict
 	rm -rf tests/build
 	mkdir -p tests/build/noramdisk tests/build/ramdisk
@@ -182,6 +183,8 @@ test: $(TESTSRC) gutenberg.c wayback.c acrostic.c speakers.c bible.h both.h scre
 	python3 tests/acrostic.py tests/build/xterm/bible
 	python3 tests/numbered.py tests/build/noramdisk/bible
 	python3 tests/numbered.py tests/build/ramdisk/bible
+	python3 tests/prose.py tests/build/noramdisk/bible ebac-api
+	python3 tests/prose.py tests/build/ramdisk/bible ebac-api
 	python3 tests/wayback.py tests/build/noramdisk/bible
 	python3 tests/wayback.py tests/build/ramdisk/bible
 

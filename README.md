@@ -625,7 +625,7 @@ Run from a script, with no one to answer the license question, a translation is 
 
 ### From Project Gutenberg (P)
 
-Some texts EBaC can read, such as the Book of Mormon, aren't in either collection on GitHub, but are on [Project Gutenberg](https://www.gutenberg.org) as plain text in chapters and verses. EBaC knows particular ones (listed below) by their ebook numbers. To add one:
+Some texts EBaC can read, such as the Book of Mormon, aren't in either collection on GitHub, but are on [Project Gutenberg](https://www.gutenberg.org) as plain text in chapters and verses. Some books without verses can be added too, such as Pride and Prejudice: each paragraph is a verse. EBaC knows particular ones (listed below) by their ebook numbers. To add one:
 
 1. Find it on gutenberg.org with its search, and check it is the one you want.
 2. Note its ebook number: the **EBook-No.** on its page, or the number in its address (`gutenberg.org/ebooks/17` is 17, the Book of Mormon).
@@ -637,10 +637,15 @@ Gutenberg's texts are laid out in many ways, so EBaC knows each one by its ebook
 
 | Ebook | Short name | Text |
 |---|---|---|
+| 11 | `ALICE-PG` | Alice's Adventures in Wonderland, by Lewis Carroll |
 | 17 | `BOM-PG` | The Book of Mormon |
+| 46 | `CAROL-PG` | A Christmas Carol, by Charles Dickens: its five staves as chapters |
+| 345 | `DRACULA-PG` | Dracula, by Bram Stoker, with its closing note as chapter 28 |
+| 1342 | `PRIDE-PG` | Pride and Prejudice, by Jane Austen, with the captions of Hugh Thomson's illustrations as notes |
 | 1581 | `DRC-PG` | The Douay-Rheims Bible (Challoner revision), with Challoner's notes, each book's introduction and each chapter's summary, and the edition's appendices |
 | 2100 | `SVB-PG` | Bibeln, Gamla och Nya Testamentet: the Bible in Swedish, from Project Runeberg (the Psalms' five books, "Andra boken" and the others, are the headings of Psalms 42, 73, 90 and 107) |
 | 2143 | `DNT-PG` | Bibelen, Det nye Testamente: the New Testament in Danish |
+| 2701 | `MOBYDICK-PG` | Moby-Dick; or, The Whale, by Herman Melville, with the Epilogue as chapter 136 |
 | 8294 | `WEB-PG` | The World English Bible, with its notes in {braces} as printed (searches find the words around a note; voice leaves notes out) |
 | 16955 | `YUSUFALI-PG`, `PICKTHALL-PG`, `SHAKIR-PG` | The Qur'an in three translations (Abdullah Yusuf Ali, Marmaduke Pickthall, Mohammad Habib Shakir), added as three translations: to compare them side by side, open EBaC three times, one in each. One book, the Qur'an, with the surahs as its chapters (Qur'an 2:255), each surah's heading before its verse 1 |
 | 64440 | `PLATTNT-PG` | Dat Nie Testament vun unsen Herrn un Heiland Jesus Christus: the New Testament and the Psalms in Low German, in Johann Bugenhagen's translation (1885 edition), with its cross-references in _underscores_ as printed, and each epistle's subscription ("Schreven vun Rom...") a note on its last verse |
@@ -648,6 +653,8 @@ Gutenberg's texts are laid out in many ways, so EBaC knows each one by its ebook
 Nothing the text gives is left out. What comes before each book's chapter 1 (its heading and summary; before the first book, the front matter too: in the Book of Mormon, the title page, the testimonies of the witnesses with their names, the contents) is kept as that book's chapter 0, row by row as the text lays it out: each title line, name or line of contents its own row, blank lines as blank rows, and each paragraph one row, wrapped to your screen (a line of the text is joined to the next only where the text wrapped it). EBaC shows chapter 0 as plain text above verse 1, without the 0s, which aren't in the text; searches find it, and comma or the up arrow from 1:1 goes back through it (references such as `1 Nephi 0:19` are shown in a list of search results). A verse taller than the screen, as a long paragraph can be on a phone, is shown a screenful at a time. In the Douay-Rheims, Challoner's notes are kept with the verse each follows, on lines of their own under it, each note's first line marked `---` in the margin where a verse's number goes, so that someone reading the verses aloud sees where the verse ends and the note begins (searches find notes; voice leaves them out), each chapter's summary and each psalm's title come before its verse 1, marked `===` in the margin so that they don't read as the end of the verse above, and the appendices (the Prayer of Manasses, 3 and 4 Esdras, and others from the 1582 and 1609-1610 printings, in their own spelling) are books at the end, as printed.
 
 The Swedish, Danish and Low German texts are read by one set of rules for texts whose verses are numbered at the start of their lines, described for each text rather than written for it (see "Texts with numbered verses" in readme.architecture), so that more texts can be taught to EBaC without a program of their own. Their verses keep the numbers they are printed with: a verse a translation leaves out (Matthew 17:21 in the Swedish) is printed as its number alone, and kept as an empty verse, so that the verses after it are found by their numbers; a number misprinted in the text (the Swedish's `004:001` for the Song of Songs' 5:1) is kept as printed, in its place. A paragraph between two verses is part of the verse before it (a psalm's verse 1 after its title); a centred line is a heading of the verse after it; what follows a book's last verse (a footnote, an epistle's subscription) is a note on that verse. A line with no letters or digits, such as the Swedish's `----` between the Psalms' books, is the page's layout, not text, and is the one thing left out.
+
+In the books without verses (Pride and Prejudice and the others), each paragraph is a verse, so Dracula 3:12 is the twelfth paragraph of chapter 3, and each chapter's heading, with its title, comes before its verse 1, marked `===`. A poem or a letter set in from the margin keeps its lines; an illustration's caption is a note on the paragraph before it, as printed. Chapters are numbered as printed: a chapter after the numbered ones, such as Moby-Dick's Epilogue, comes after them. These books are read by one set of rules, described for each book (see "Books in prose" in readme.architecture).
 
 It can also be run by itself:
 
