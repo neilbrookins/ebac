@@ -1,5 +1,4 @@
-name: Probe the Wayback importer
-# (temporary: the importer, against the live archive)
+name: Probe relay
 on:
   push:
     branches: [probe-relay]
@@ -7,13 +6,15 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get install -y -qq libncurses-dev > /dev/null
-      - run: make -s bible
-      - run: |
-          mkdir root && echo "AV          Authorized Version" > root/trans && cp -r AV root/
-          time BIBLEROOT=$PWD/root ./bible --import wayback --agree lolcat sample
-          time BIBLEROOT=$PWD/root ./bible --import wayback --agree lolcat "genesis, psalms 1-10"
-          cat root/LOLCAT-WB/pages.list | awk -F'\t' '{print $2}' | sort | uniq -c
-          for p in Genesis_1 Psalm_23 John_3 1_Corinthians_13 Psalm_1 Genesis_50; do echo "== $p"; head -4 root/LOLCAT-WB/pages/$p | cut -c1-200; done
-          grep -h $'\t' root/LOLCAT-WB/pages/* | cut -c1-160 | head -40
+      - name: Fetch the top 10 Gutenberg texts
+        run: |
+          mkdir texts
+          for n in 1342 11 2701 84 100 1661 18637 46 345 98; do
+            curl -sSL --retry 3 -o texts/$n.txt "https://www.gutenberg.org/ebooks/$n.txt.utf-8" || \
+            curl -sSL --retry 3 -o texts/$n.txt "https://www.gutenberg.org/cache/epub/$n/pg$n.txt"
+            ls -l texts/$n.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: texts
+          path: texts
