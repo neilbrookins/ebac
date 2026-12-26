@@ -307,7 +307,8 @@
     if (!FS) return;
     if (saving) { again = true; return; }
     saving = true;
-    FS.syncfs(false, () => {
+    FS.syncfs(false, (err) => {
+      if (err) console.warn("EBaC: the browser's storage can't be written:", err);
       saving = false;
       if (again) { again = false; save(); }
     });
