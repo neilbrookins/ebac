@@ -13,15 +13,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
       # (Node's and Emscripten's versions are pinned, as are the page's
       # libraries in web/package.json: xterm-pty works by changing some of
       # Emscripten's own functions. Each month web-toolchain.yml builds and
       # tests with the newest, and offers them as a pull request.)
-      - uses: mymindstorm/setup-emsdk@v14
+      - uses: mymindstorm/setup-emsdk@v16
         with:
           version: 7.0.5
       - name: The page's parts
@@ -31,7 +31,7 @@ jobs:
         run: sh web/build.sh
       - name: Test in a browser
         run: node web/test.mjs web/build/site
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/build/site
 
@@ -47,4 +47,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
