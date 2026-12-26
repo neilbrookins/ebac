@@ -75,11 +75,29 @@ downloads EBaC and the text (about 15 megabytes).
     sh web/build.sh                  # the site, in web/build/site
     node web/test.mjs web/build/site # checks it in headless Chrome
 
-`build.sh` needs Emscripten's `emcc` on the PATH (pinned to 3.1.69 in
-`.github/workflows/web.yml`: xterm-pty works by replacing some of
-Emscripten's own functions, and is tested with that version and the
-latest). The workflow builds and tests each change, and publishes the site
-from `main`.
+`build.sh` needs Emscripten's `emcc` on the PATH. The workflow builds and
+tests each change (and each pull request), and publishes the site from
+`main`.
+
+Emscripten's and Node's versions are pinned in `.github/workflows/web.yml`,
+and the page's libraries in `web/package.json`, because xterm-pty works by
+replacing some of Emscripten's own functions: a new release could break the
+page without anyone seeing. So that the pins don't go stale:
+
+- `.github/workflows/web-toolchain.yml` runs on the 3rd of each month (and
+  by hand, from the Actions tab: Web toolchain check, Run workflow). It
+  builds and tests the page with the newest Emscripten, Node and libraries.
+  If they pass, it opens a pull request that moves the pins; if they fail,
+  an issue with what failed. Nothing changes until the pull request is
+  merged. (If the repository doesn't let workflows open pull requests,
+  Settings > Actions > General, "Allow GitHub Actions to create and approve
+  pull requests", it opens an issue naming the branch instead.)
+- Dependabot (`.github/dependabot.yml`) offers newer GitHub Actions and
+  libraries each month, as pull requests, which the workflow builds and
+  tests before they're merged.
+
+After merging either, release the Home Assistant app as usual, so that the
+browser, the app and the Docker image stay in step.
 
 ## The relay to Project Gutenberg
 

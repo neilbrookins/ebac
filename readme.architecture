@@ -3033,3 +3033,34 @@ the designer's choice: automatic, so none is missed), when userint.c
 changes on main and its EBAC_RELEASE has no tag yet, on the commit that
 set it. A release that changes only the app (its system
 software, its options) leaves EBAC_RELEASE as it is.
+
+The browser version's toolchain
+-------------------------------
+
+(December 26, 2026; the designer: asked whether a new release of
+WebAssembly's toolchain was noticed and taken in, the answer was no:
+Emscripten was pinned at 3.1.69, three major releases behind, and Node,
+xterm.js, xterm-pty and puppeteer-core likewise, with nothing checking.)
+
+The pins stay: xterm-pty works by changing some of Emscripten's own
+functions, so a newer Emscripten can break the page unseen, and a build
+must be the same from one day to the next. What changes is that they're
+checked, each month, and moved only when a build with the newest has
+passed the browser test (web/test.mjs):
+
+  - .github/workflows/web-toolchain.yml (the 3rd of each month, or by
+    hand): the newest Emscripten (setup-emsdk's "latest"), Node (the
+    newest long-term release) and libraries (npm's newest of each in
+    web/package.json), built and tested together; passed, a pull request
+    moving the pins (web.yml, web/package.json); failed, an issue with
+    the end of the log (one issue, commented on again while it's open).
+  - Dependabot (.github/dependabot.yml): newer GitHub Actions, and the
+    libraries, monthly, a pull request for each kind; web.yml now builds
+    and tests pull requests too (not publishing them).
+  - The Docker image's browser test takes puppeteer-core's version from
+    web/package.json, so the two can't drift apart.
+
+Merging is the designer's; then the app is released as usual, so that
+the browser, the app and the Docker image stay in step. Not covered: the
+Docker image's Alpine release (ARG ALPINE in docker/Dockerfile), which
+Dependabot can't read from an ARG; it's moved by hand.

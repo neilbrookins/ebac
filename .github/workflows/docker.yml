@@ -89,7 +89,8 @@ jobs:
           docker run -d --name ebac -p 7681:7681 ebac:test
           for i in $(seq 30); do curl -fs http://localhost:7681/ -o /dev/null && break; sleep 1; done
           mkdir -p /tmp/webfit && cp tests/webfit.mjs /tmp/webfit/
-          (cd /tmp/webfit && npm init -y > /dev/null && npm install --silent puppeteer-core@23)
+          pp=$(node -p "require('./web/package.json').devDependencies['puppeteer-core']")
+          (cd /tmp/webfit && npm init -y > /dev/null && npm install --silent "puppeteer-core@$pp")
           node /tmp/webfit/webfit.mjs http://localhost:7681/
           docker rm -f ebac
 

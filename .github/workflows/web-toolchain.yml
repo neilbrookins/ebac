@@ -1,0 +1,117 @@
+# The browser version's toolchain, checked each month (the designer,
+# December 26, 2026): Emscripten, Node and the page's libraries
+# (web/package.json) are pinned, so that a new release can't break the page
+# unseen (xterm-pty works by changing some of Emscripten's own functions).
+# This builds and tests the page with the newest of each; if they pass,
+# it opens a pull request that moves the pins to them, and if they don't,
+# an issue saying what failed. Nothing changes until the pull request is
+# merged. Run it by hand from the Actions tab too ("Run workflow").
+name: Web toolchain check
+
+on:
+  schedule:
+    - cron: "17 10 3 * *"       # the 3rd of each month, 10:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+      - name: The newest versions
+        id: newest
+        run: |
+          set -e
+          changes=""
+          note() { [ "$2" = "$3" ] || changes="$changes- $1 $2 → $3"$'\n'; }
+          node=$(node -p "process.versions.node.split('.')[0]")
+          emsdk=$(emcc -dumpversion)
+          old_node=$(sed -n 's/^ *node-version: *//p' .github/workflows/web.yml | head -1)
+          old_emsdk=$(sed -n '/setup-emsdk/,/version:/s/^ *version: *//p' .github/workflows/web.yml | head -1)
+          sed -i "s/^\( *node-version: *\)$old_node\$/\1$node/" .github/workflows/web.yml
+          sed -i "/setup-emsdk/,/version:/s/^\( *version: *\)$old_emsdk\$/\1$emsdk/" .github/workflows/web.yml
+          note Emscripten "$old_emsdk" "$emsdk"
+          note Node "$old_node" "$node"
+          cd web
+          for kind in dependencies devDependencies; do
+            for p in $(node -p "Object.keys(require('./package.json').$kind || {}).join(' ')"); do
+              old=$(node -p "require('./package.json').$kind['$p']")
+              new=$(npm view "$p" version)
+              npm pkg set "$kind.$p=$new"
+              note "$p" "$old" "$new"
+            done
+          done
+          cd ..
+          printf 'summary<<EOF\n%sEOF\n' "$changes" >> "$GITHUB_OUTPUT"
+          printf '%s' "$changes"
+          git diff --stat
+      - name: Up to date?
+        id: same
+        run: |
+          if git diff --quiet; then
+            echo "same=yes" >> "$GITHUB_OUTPUT"
+            echo "The pins are the newest versions: nothing to do."
+          fi
+      - name: The page's parts
+        if: steps.same.outputs.same != 'yes'
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Build
+        if: steps.same.outputs.same != 'yes'
+        run: sh web/build.sh 2>&1 | tee /tmp/build.log
+      - name: Test in a browser
+        if: steps.same.outputs.same != 'yes'
+        run: node web/test.mjs web/build/site 2>&1 | tee /tmp/test.log; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      - name: Passed, so a pull request
+        if: steps.same.outputs.same != 'yes' && success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ steps.newest.outputs.summary }}
+        run: |
+          set -e
+          branch=web-toolchain-$(date -u +%Y-%m)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add .github/workflows/web.yml web/package.json
+          git commit -m "Web: the newest toolchain, built and tested in a browser" -m "$SUMMARY"
+          git push -f origin "$branch"
+          body="The monthly check built the browser version with these and passed its browser test:"$'\n\n'"$SUMMARY"$'\n\n'"Merging moves the pins; the Web build then builds and publishes it as usual. Then release the Home Assistant app as usual, so all versions stay in step."
+          if gh pr view "$branch" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr comment "$branch" --body "$body"
+          elif ! gh pr create --head "$branch" --base main --title "Web: newest toolchain ($(date -u +%B\ %Y))" --body "$body"; then
+            # (if this repository doesn't let workflows open pull requests:
+            # Settings > Actions > General > "Allow GitHub Actions to create
+            # and approve pull requests")
+            gh issue create --title "Web: newest toolchain passed ($(date -u +%B\ %Y))" \
+              --body "$body"$'\n\n'"Branch: $branch (this workflow couldn't open the pull request itself)."
+          fi
+
+      - name: Failed, so an issue
+        if: steps.same.outputs.same != 'yes' && failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ steps.newest.outputs.summary }}
+        run: |
+          title="Web: the newest toolchain fails"
+          log=$( (tail -40 /tmp/build.log; tail -40 /tmp/test.log) 2>/dev/null)
+          body="The monthly check tried the browser version with:"$'\n\n'"$SUMMARY"$'\n\n'"and it failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"$'\n\n```\n'"$log"$'\n```\n\n'"The page itself is unchanged (still built with the pinned versions)."
+          n=$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

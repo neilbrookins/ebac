@@ -6,6 +6,7 @@ name: Web build
 on:
   push:
     branches: [main, web]
+  pull_request:                 # (Dependabot's: built and tested, not published)
   workflow_dispatch:
 
 jobs:
@@ -16,8 +17,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      # (Emscripten's version is pinned: xterm-pty works by changing some of
-      # Emscripten's own functions, and is tested with 3.1.69 and the latest)
+      # (Node's and Emscripten's versions are pinned, as are the page's
+      # libraries in web/package.json: xterm-pty works by changing some of
+      # Emscripten's own functions. Each month web-toolchain.yml builds and
+      # tests with the newest, and offers them as a pull request.)
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 3.1.69

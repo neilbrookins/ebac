@@ -1,0 +1,23 @@
+# Dependabot (the designer, December 26, 2026), beside the monthly
+# web-toolchain.yml: pull requests for newer GitHub Actions (checkout,
+# setup-node, setup-emsdk, ...) and for the page's libraries in
+# web/package.json, each month, one pull request for each kind. A pull
+# request is built and tested in a browser by web.yml before it's merged.
+# (Emscripten's and Node's versions, which Dependabot can't see, are
+# web-toolchain.yml's; it tests the libraries with them, too.)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    groups:
+      page:
+        patterns: ["*"]
