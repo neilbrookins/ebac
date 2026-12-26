@@ -46,7 +46,7 @@ emcc -O2 -Wall -Wextra -DUNIXV -DNORAMDISK -DXTERM_BUILTIN \
     bible.c file.c userint.c process.c curses.c utf8.c import.c net.c indexlib.c \
     -sASYNCIFY -sFORCE_FILESYSTEM -sALLOW_MEMORY_GROWTH -sENVIRONMENT=web \
     -sEXIT_RUNTIME=1 \
-    -sEXPORTED_RUNTIME_METHODS=ENV,FS,addRunDependency,removeRunDependency \
+    -sEXPORTED_RUNTIME_METHODS=ENV,FS,IDBFS,addRunDependency,removeRunDependency \
     -lidbfs.js \
     --js-library="$NM/xterm-pty/emscripten-pty.js" \
     --preload-file "$OUT/root@/ebac-site" \

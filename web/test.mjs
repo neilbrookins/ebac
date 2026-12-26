@@ -7,7 +7,8 @@
 // Project Gutenberg through EBaC's relay.
 // Prints each screen it checks. Exits 1 if any check fails.
 //
-//   node web/test.mjs web/build/site     (puppeteer-core; CHROME: the browser)
+//   node web/test.mjs web/build/site     (puppeteer-core; CHROME: the browser;
+//                                        EBAC_DEBUG=1: the page's console too)
 import puppeteer from "puppeteer-core";
 import http from "node:http";
 import fs from "node:fs";
@@ -82,7 +83,7 @@ for (const [name, view] of [
     const page = await browser.newPage();
     const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
-    page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+    page.on("console", m => { if (m.type() === "error") errors.push(m.text()); if (process.env.EBAC_DEBUG) console.log("     console." + m.type() + ": " + m.text()); });
     page.on("requestfailed", r => errors.push("failed: " + r.url()));
     page.on("response", r => { if (r.status() >= 400) errors.push(`${r.status()}: ${r.url()}`); });
     await page.setViewport(view);

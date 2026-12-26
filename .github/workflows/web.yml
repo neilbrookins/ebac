@@ -16,14 +16,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 26
       # (Node's and Emscripten's versions are pinned, as are the page's
       # libraries in web/package.json: xterm-pty works by changing some of
       # Emscripten's own functions. Each month web-toolchain.yml builds and
       # tests with the newest, and offers them as a pull request.)
       - uses: mymindstorm/setup-emsdk@v14
         with:
-          version: 3.1.69
+          version: 7.0.5
       - name: The page's parts
         working-directory: web
         run: npm install --no-audit --no-fund

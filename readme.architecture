@@ -3060,6 +3060,18 @@ passed the browser test (web/test.mjs):
   - The Docker image's browser test takes puppeteer-core's version from
     web/package.json, so the two can't drift apart.
 
+The first check (December 26) moved Emscripten 3.1.69 to 7.0.5, Node 20 to
+26, xterm.js 5.5.0 to 6.0.0, its fit addon 0.10.0 to 0.11.0, xterm-pty
+0.12.0 to 0.13.0 and puppeteer-core 23.11.1 to 26.3.0, and the browser
+test failed, as it should: the page kept nothing between visits. The
+newer Emscripten has no FS.filesystems, so mounting the browser's storage
+(FS.filesystems.IDBFS) threw, and the page went on as in a private
+window, without it. IDBFS is now exported by itself (build.sh's
+EXPORTED_RUNTIME_METHODS) and mounted as Module.IDBFS; a failed save is
+now said in the console too ("the browser's storage can't be written"),
+as a failed read already was. EBAC_DEBUG=1 shows the page's console in
+the test's output, which is how it was found.
+
 Merging is the designer's; then the app is released as usual, so that
 the browser, the app and the Docker image stay in step. Not covered: the
 Docker image's Alpine release (ARG ALPINE in docker/Dockerfile), which
