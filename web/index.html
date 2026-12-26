@@ -369,8 +369,8 @@
       m.ENV.EBAC_GESTURES = "1";      // EBaC says which screen it shows
       m.FS.mkdir(ROOT);
       try {
-        m.FS.mount(m.FS.filesystems.IDBFS, {}, HOME);
-        m.FS.mount(m.FS.filesystems.IDBFS, {}, ROOT);
+        m.FS.mount(m.IDBFS, {}, HOME);
+        m.FS.mount(m.IDBFS, {}, ROOT);
         m.addRunDependency("storage");
         m.FS.syncfs(true, (err) => {
           if (err) console.warn("EBaC: the browser's storage can't be read:", err);
